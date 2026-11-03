@@ -1,9 +1,7 @@
-import { FiBell, FiEdit2, FiPlus, FiX } from "react-icons/fi";
-import InputField from "../../components/inputs/InputField";
-import TextArea from "../../components/inputs/TextArea";
+import { FiBell, FiPlus, FiX } from "react-icons/fi";
 import ConfirmModal from "../../components/modals/ConfirmModal";
 import { useSchoolStore } from "../../store/useSchoolStore";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { useAnnouncements } from "../../store/useAnnouncements";
 import AnnouncementCard from "../../components/cards/AnnouncementCard";
@@ -13,6 +11,7 @@ import type {
 } from "../../type/AnnouncementType";
 import { validateAnnouncement } from "../../lib/utils/validateAnnouncement";
 import AnnouncementModal from "../../components/modals/AnnouncementModal";
+import Loader from "../../components/Loader";
 
 const Announcements = () => {
   const { currentUser } = useSchoolStore();
@@ -32,6 +31,9 @@ const Announcements = () => {
     string | null
   >(null);
   const [errors, setErrors] = useState<AnnouncementFormErrors>({});
+  const isSubmitting = useRef(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const isAdmin = currentUser?.role === "admin";
 
@@ -44,68 +46,87 @@ const Announcements = () => {
 
   //fetch announcements
   useEffect(() => {
-    getAnnouncements();
+    setLoading(true);
+    const loadData = async () => {
+      try {
+       await getAnnouncements();
+      } catch (error) {
+        console.log(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadData();
   }, [getAnnouncements]);
-
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    //Validation
+    // Validation
     const validationErrors = validateAnnouncement(formData);
     setErrors(validationErrors);
+
     if (Object.keys(validationErrors).length > 0) {
       return;
     }
 
-    // EDIT
-    if (editingAnnouncementId !== null) {
-      const success = await updateAnnouncement(editingAnnouncementId, {
-        title: formData.title,
-        message: formData.message,
-      });
+    // Prevent rapid clicks
+    if (isSubmitting.current) return;
 
-      if (!success) {
-        toast.error("Failed to update announcement");
+    isSubmitting.current = true;
+    setIsLoading(true);
+
+    try {
+      // EDIT
+      if (editingAnnouncementId !== null) {
+        const success = await updateAnnouncement(editingAnnouncementId, {
+          title: formData.title,
+          message: formData.message,
+        });
+
+        if (!success) {
+          toast.error("Failed to update announcement");
+          return;
+        }
+
+        toast.success("Announcement updated successfully");
+
+        setFormData(initial);
+        setEditingAnnouncementId(null);
+        setShowForm(false);
+
         return;
       }
 
-      toast.success("Announcement updated successfully");
+      // CREATE
+      const newAnnouncement: CreateAnnouncement = {
+        title: formData.title,
+        message: formData.message,
+        createdBy: currentUser!.name,
+        date: new Date(),
+      };
+
+      const success = await addAnnouncement(newAnnouncement);
+
+      if (!success) {
+        toast.error("Failed to add announcement");
+        return;
+      }
 
       setFormData(initial);
-
-      setEditingAnnouncementId(null);
       setShowForm(false);
 
-      return;
+      toast.success("Announcement created successfully");
+    } catch (error) {
+      console.error(error);
+      toast.error("Something went wrong");
+    } finally {
+      isSubmitting.current = false;
+      setIsLoading(false);
     }
-
-    // CREATE
-    const newAnnouncement: CreateAnnouncement = {
-      title: formData.title,
-      message: formData.message,
-      createdBy: currentUser!.name,
-      date: new Date(),
-    };
-
-    const success = await addAnnouncement(newAnnouncement);
-
-    if (!success) {
-      toast.error("Failed to add announcement");
-      return;
-    }
-
-    setFormData({
-      title: "",
-      message: "",
-    });
-
-    setShowForm(false);
-
-    toast.success("Announcement created successfully");
   };
 
-  // edit announcement 
+  // edit announcement
   const handleEdit = (announcementId: string) => {
     const announcement = announcements.find(
       (item) => item.id === announcementId,
@@ -123,7 +144,7 @@ const Announcements = () => {
     setShowForm(true);
   };
 
-  // delete announcement 
+  // delete announcement
   const confirmDelete = async () => {
     if (!selectedAnnouncementId) return;
 
@@ -152,6 +173,11 @@ const Announcements = () => {
       setShowForm(true);
     }
   };
+
+  // loading spinner
+  if (loading) {
+    return <Loader />;
+  }
 
   return (
     <div className="mx-auto w-full max-w-7xl p-2 lg:p-4">
@@ -202,6 +228,7 @@ const Announcements = () => {
       {/* Create Form - Admin only */}
       {isAdmin && (
         <AnnouncementModal
+          isLoading={isLoading}
           isOpen={showForm}
           onClose={() => {
             setShowForm(false);
@@ -257,6 +284,6 @@ const Announcements = () => {
       />
     </div>
   );
-};
+};;
 
 export default Announcements;

@@ -4,26 +4,45 @@ import { FiUsers } from "react-icons/fi";
 import SearchInput from "../components/inputs/SearchInput";
 import UsersTable from "../components/UsersTable";
 import { useUsers } from "../store/useUsers";
+import Loader from "../components/Loader";
 
 const Students = () => {
   const { currentUser } = useSchoolStore();
   const { users, getUsers } = useUsers();
   const [search, setSearch] = useState("");
   const isAdmin = currentUser?.role === "admin";
+  const [loading, setLoading] = useState(false);
 
   //Fetch users
   useEffect(() => {
-    getUsers();
+    const loadData = async () => {
+      setLoading(true);
+
+      try {
+        await getUsers();
+      } catch (error) {
+        console.log(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadData();
   }, [getUsers]);
 
   const students = users.filter((user) => {
     return user.role === "student";
   });
 
-  //search 
+  //search
   const filteredStudents = students.filter((student) =>
     student.name.toLowerCase().includes(search.toLowerCase()),
   );
+
+  // loading spinner
+  if (loading) {
+    return <Loader />;
+  }
 
   return (
     <div className="mx-auto w-full max-w-7xl p-2 lg:p-4">
@@ -72,6 +91,6 @@ const Students = () => {
       />
     </div>
   );
-};
+};;
 
 export default Students;

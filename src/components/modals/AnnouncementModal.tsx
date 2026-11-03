@@ -1,4 +1,4 @@
-import { FiEdit2, FiPlus, FiX } from "react-icons/fi";
+import { FiPlus, FiX } from "react-icons/fi";
 import TextArea from "../inputs/TextArea";
 import InputField from "../inputs/InputField";
 
@@ -19,6 +19,7 @@ type AnnouncementModalProps = {
   };
   handleSubmit: React.FormEventHandler<HTMLFormElement>;
   editingAnnouncementId: string | null;
+  isLoading:boolean
 };
 
 const AnnouncementModal = ({
@@ -29,14 +30,15 @@ const AnnouncementModal = ({
   errors,
   handleSubmit,
   editingAnnouncementId,
+  isLoading,
 }: AnnouncementModalProps) => {
   if (!isOpen) return null;
 
   const isEditing = editingAnnouncementId !== null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-xl">
+    <div className="modal modal-open">
+      <div className="modal-box w-full max-w-xl rounded-2xl bg-white p-6 shadow-xl">
         {/* Header */}
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-lg font-bold text-slate-900">
@@ -84,7 +86,7 @@ const AnnouncementModal = ({
             <button
               type="button"
               onClick={onClose}
-              className="cursor-pointer  border  px-5 py-3 text-sm font-semibold  border-none bg-red-600 rounded-xl text-white hover:bg-red-700"
+              className=" cursor-pointer  border  px-5 py-3 text-sm font-semibold  border-none bg-red-600 rounded-xl text-white hover:bg-red-700"
             >
               Cancel
             </button>
@@ -99,19 +101,29 @@ const AnnouncementModal = ({
             >
               {isEditing ? (
                 <>
-                  <FiEdit2 size={17} />
+                  {isLoading ? (
+                    <span className="loading loading-spinner  loading-sm "></span>
+                  ) : (
+                    <FiPlus size={17} />
+                  )}
                   Update Announcement
                 </>
               ) : (
                 <>
-                  <FiPlus size={17} />
+                  {isLoading ? (
+                    <span className="loading loading-spinner  loading-sm "></span>
+                  ) : (
+                    <FiPlus size={17} />
+                  )}
                   Publish Announcement
                 </>
               )}
             </button>
           </div>
         </form>
+
       </div>
+    
     </div>
   );
 };

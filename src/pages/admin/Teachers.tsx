@@ -15,10 +15,11 @@ const Teachers = () => {
 
   const teachers = users.filter((user) => user.role === "teacher");
 
-  // search  
+  // search
   const filteredTeachers = teachers.filter((teacher) =>
     teacher.name.toLowerCase().includes(search.toLowerCase()),
   );
+
 
   return (
     <div className="p-2 lg:p-4 ">
@@ -60,6 +61,6 @@ const Teachers = () => {
       <UsersTable users={filteredTeachers} totalUsers={teachers.length} />
     </div>
   );
-};
+};;
 
 export default Teachers;

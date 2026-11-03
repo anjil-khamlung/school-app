@@ -22,6 +22,8 @@ import Announcements from "../pages/admin/Announcements";
 import SubmittedAssignments from "../pages/teacher/SubmittedAssignments";
 import SubmittedAssignmentClasses from "../pages/teacher/SubmittedAssignmentsClasses";
 import Subjects from "../pages/teacher/Subjects";
+
+
 const router = createBrowserRouter([
   {
     path: "/",

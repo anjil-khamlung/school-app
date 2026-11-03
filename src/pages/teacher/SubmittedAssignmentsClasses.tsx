@@ -6,6 +6,7 @@ import { useClasses } from "../../store/useClasses";
 import DashboardCard from "../../components/cards/DashboardCard";
 import { useEffect, useState } from "react";
 import type { SubmittedAssignment } from "../../type/AssignmentType";
+import Loader from "../../components/Loader";
 
 const SubmittedAssignmentClasses = () => {
   const navigate = useNavigate();
@@ -15,17 +16,30 @@ const SubmittedAssignmentClasses = () => {
     useAssignments();
   const { classes, getClasses } = useClasses();
   const [submissions, setSubmissions] = useState<SubmittedAssignment[]>([]);
+  const [loading, setLoading] = useState(false);
 
   //fetch classes, assignments and submitedAssignments of teacher
   useEffect(() => {
-    getClasses();
-    getAssignments();
+    setLoading(true);
 
-    if (currentUser) {
-      getSubmittedAssignmentsForTeacher(currentUser.id)
-        .then(setSubmissions)
-        .catch(console.error);
-    }
+ const loadData = async () => {
+   try {
+     await getClasses();
+     await getAssignments();
+
+     if (currentUser) {
+       const data = await getSubmittedAssignmentsForTeacher(currentUser.id);
+
+       setSubmissions(data);
+     }
+   } catch (error) {
+     console.error(error);
+   } finally {
+     setLoading(false);
+   }
+ };
+
+    loadData();
   }, [
     currentUser,
     getClasses,
@@ -51,6 +65,11 @@ const SubmittedAssignmentClasses = () => {
         .map((classSubject) => [classSubject!.id, classSubject]),
     ).values(),
   ];
+
+  // loading spinner
+  if (loading) {
+    return <Loader />;
+  }
 
   return (
     <div className="space-y-6">
@@ -91,7 +110,7 @@ const SubmittedAssignmentClasses = () => {
                   assignment.teacherId === currentUser.id,
               ),
             ).length;
-            
+
             return (
               <DashboardCard
                 key={classItem.id}

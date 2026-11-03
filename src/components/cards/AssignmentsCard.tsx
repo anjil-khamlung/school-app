@@ -9,10 +9,11 @@ import {
 } from "react-icons/fi";
 import type { User } from "../../type/type";
 import type { Assignment, Result } from "../../type/AssignmentType";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import SubmitAssignmentModal from "../modals/SubmitAssignmentsModal";
 import type { Class } from "../../type/classType";
 import ResultModal from "../modals/ResultModal";
+import { toast } from "react-toastify";
 
 interface AssignmentCardProps {
   assignment: Assignment;
@@ -47,7 +48,9 @@ const AssignmentCard = ({
   const [showSubmitForm, setShowSubmitForm] = useState(false);
   const [selectedAssignmentId, setSelectedAssignmentId] = useState<
     string | null
-  >(null);
+    >(null);
+  const isSubmitting = useRef(false);
+  const [isLoading, setIsLoading] = useState(false);
   const isTeacher = user?.role === "teacher";
   const isStudent = user?.role === "student";
 
@@ -185,6 +188,7 @@ const AssignmentCard = ({
       {showSubmitForm && (
         <SubmitAssignmentModal
           title={assignment.description}
+          isLoading={isLoading}
           assignmentQuestions={assignment.assignmentQuestions}
           onCancel={() => {
             setShowSubmitForm(false);
@@ -193,14 +197,29 @@ const AssignmentCard = ({
           onSubmit={async (answers) => {
             if (!selectedAssignmentId) return false;
 
-            const success = await handleSubmit(selectedAssignmentId, answers);
+            // Prevent rapid clicks
+            if (isSubmitting.current) return false;
 
-            if (!success) return false;
+            isSubmitting.current = true;
+            setIsLoading(true);
 
-            setShowSubmitForm(false);
-            setSelectedAssignmentId(null);
+            try {
+              const success = await handleSubmit(selectedAssignmentId, answers);
 
-            return true;
+              if (!success) return false;
+
+              setShowSubmitForm(false);
+              setSelectedAssignmentId(null);
+
+              return true;
+            } catch (error) {
+              console.error(error);
+              toast.error("Something went wrong");
+              return false;
+            } finally {
+              isSubmitting.current = false;
+              setIsLoading(false);
+            }
           }}
         />
       )}

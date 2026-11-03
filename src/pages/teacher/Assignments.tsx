@@ -15,6 +15,7 @@ import type {
   Assignment,
   AssignmentQuestion,
 } from "../../type/AssignmentType";
+import Loader from "../../components/Loader";
 
 const Assignments = () => {
   const { currentUser } = useSchoolStore();
@@ -73,6 +74,7 @@ const Assignments = () => {
   const [questions, setQuestions] = useState<AssignmentQuestion[]>([
     initialQuestions,
   ]);
+  const [loading, setLoading] = useState(false);
 
   const initial = {
     title: "",
@@ -85,42 +87,53 @@ const Assignments = () => {
 
   const navigate = useNavigate();
 
+  const loadData = async () => {
+    await getAssignments();
+    await getClasses();
+
+    if (!currentUser) return;
+
+    if (currentUser.role === "student") {
+      const data = await getSubmittedAssignmentsForStudent(currentUser.id);
+
+      setSubmittedAssignments(data);
+      setSubmittedAssignmentIds(
+        data.map((submission) => submission.assignmentId),
+      );
+    }
+
+    if (currentUser.role === "teacher") {
+      const counts = await getSubmissionCounts();
+      setSubmissionCounts(counts);
+
+      const data = await getTeacherAssignmentStats(currentUser.id);
+      setStats(data);
+    }
+  };
+
   //fetching assignemnts,classes and submitted assignments
-const loadData = async () => {
-  await getAssignments();
-  await getClasses();
+  useEffect(() => {
+    const loadInitialData = async () => {
+      setLoading(true);
 
-  if (!currentUser) return;
+      try {
+        await loadData();
+      } catch (error) {
+        console.log(error);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  if (currentUser.role === "student") {
-    const data = await getSubmittedAssignmentsForStudent(currentUser.id);
-
-    setSubmittedAssignments(data);
-    setSubmittedAssignmentIds(
-      data.map((submission) => submission.assignmentId),
-    );
-  }
-
-  if (currentUser.role === "teacher") {
-    const counts = await getSubmissionCounts();
-    setSubmissionCounts(counts);
-
-    const data = await getTeacherAssignmentStats(currentUser.id);
-    setStats(data);
-  }
-};
-
-useEffect(() => {
-  loadData();
-}, [
-  currentUser,
-  getAssignments,
-  getClasses,
-  getSubmittedAssignmentsForStudent,
-  getSubmissionCounts,
-  getTeacherAssignmentStats,
-]);
-
+    loadInitialData();
+  }, [
+    currentUser,
+    getAssignments,
+    getClasses,
+    getSubmittedAssignmentsForStudent,
+    getSubmissionCounts,
+    getTeacherAssignmentStats,
+  ]);
 
   //Students class joined assignments
   const studentAssignments = assignments.filter((assignment) =>
@@ -238,7 +251,7 @@ useEffect(() => {
     }
 
     setSelectedAssignmentId(null);
-    loadData()
+    loadData();
 
     toast.success("Assignment deleted successfully");
   };
@@ -281,6 +294,11 @@ useEffect(() => {
   const submittedCount = assignments.filter((assignment) =>
     submittedAssignmentIds.includes(assignment.id),
   ).length;
+
+  // loading spinner
+  if (loading) {
+    return <Loader />;
+  }
 
   return (
     <div className="mx-auto w-full max-w-7xl p-2 lg:p-4">

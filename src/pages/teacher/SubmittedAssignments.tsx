@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   FiArrowLeft,
@@ -16,6 +16,7 @@ import type { SubmittedAssignment } from "../../type/AssignmentType";
 import SubmitAssignmentModal from "../../components/modals/SubmitAssignmentsModal";
 import { toast } from "react-toastify";
 import { useClasses } from "../../store/useClasses";
+import Loader from "../../components/Loader";
 
 const SubmittedAssignments = () => {
   const { classSubjectId } = useParams();
@@ -36,6 +37,8 @@ const SubmittedAssignments = () => {
     useState<SubmittedAssignment | null>(null);
 
   const [submissions, setSubmissions] = useState<SubmittedAssignment[]>([]);
+  const isSubmitting = useRef(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   // fetch classes,assignments
   useEffect(() => {
@@ -43,28 +46,39 @@ const SubmittedAssignments = () => {
     getAssignments();
   }, [getClasses, getAssignments]);
 
-  // filter submissions 
+  // filter submissions
   useEffect(() => {
     const loadSubmissions = async () => {
-      if (!currentUser || !classSubjectId) return;
+      if (!currentUser || !classSubjectId) {
+        setSubmissions([]);
+        return;
+      }
 
-      const data = await getSubmittedAssignmentsForTeacher(currentUser.id);
+      setIsLoading(true);
 
-      const classSubjectIds = classes
-        .filter((item) => item.id === classSubjectId)
-        .map((item) => item.id);
+      try {
+        const data = await getSubmittedAssignmentsForTeacher(currentUser.id);
 
-      const AssignmentIds = assignments
-        .filter((assignment) =>
-          classSubjectIds.includes(assignment.classSubjectId),
-        )
-        .map((assignment) => assignment.id);
+        const classSubjectIds = classes
+          .filter((item) => item.id === classSubjectId)
+          .map((item) => item.id);
 
-      const filteredSubmissions = data.filter((submission) =>
-        AssignmentIds.includes(submission.assignmentId),
-      );
+        const assignmentIds = assignments
+          .filter((assignment) =>
+            classSubjectIds.includes(assignment.classSubjectId),
+          )
+          .map((assignment) => assignment.id);
 
-      setSubmissions(filteredSubmissions);
+        const filteredSubmissions = data.filter((submission) =>
+          assignmentIds.includes(submission.assignmentId),
+        );
+
+        setSubmissions(filteredSubmissions);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setIsLoading(false);
+      }
     };
 
     loadSubmissions();
@@ -113,7 +127,9 @@ const SubmittedAssignments = () => {
       </div>
 
       {/* Submissions */}
-      {submissions.length === 0 ? (
+      {isLoading ? (
+        <Loader />
+      ) : submissions.length === 0 ? (
         <div className="flex min-h-87.5 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center">
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-teal-50">
             <FiFileText className="text-2xl text-teal-600 " />
@@ -196,25 +212,41 @@ const SubmittedAssignments = () => {
       {selectedSubmission && (
         <SubmitAssignmentModal
           mode="view"
+          isLoading={isLoading}
           submission={selectedSubmission}
           assignmentQuestions={selectedSubmission.assignmentQuestions}
           assignmentAnswers={selectedSubmission.assignmentAnswers}
           onCancel={() => setSelectedSubmission(null)}
           onGrade={async (questionMarks) => {
-            const success = await updateAnswerMarks(
-              questionMarks,
-              selectedSubmission.assignmentAnswers,
-            );
+            // Prevent rapid clicks
+            if (isSubmitting.current) return false;
 
-            if (!success) {
-              toast.error("Failed to update marks");
+            isSubmitting.current = true;
+            setIsLoading(true);
+
+            try {
+              const success = await updateAnswerMarks(
+                questionMarks,
+                selectedSubmission.assignmentAnswers,
+              );
+
+              if (!success) {
+                toast.error("Failed to update marks");
+                return false;
+              }
+
+              toast.success("Marks updated successfully");
+              setSelectedSubmission(null);
+
+              return true;
+            } catch (error) {
+              console.error(error);
+              toast.error("Something went wrong");
               return false;
+            } finally {
+              isSubmitting.current = false;
+              setIsLoading(false);
             }
-
-            toast.success("Marks updated successfully");
-            setSelectedSubmission(null);
-
-            return true;
           }}
         />
       )}

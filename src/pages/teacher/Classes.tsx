@@ -8,6 +8,7 @@ import ConfirmModal from "../../components/modals/ConfirmModal";
 import { useClasses } from "../../store/useClasses";
 import { time } from "../../data/classTimeOptions";
 import ClassModal from "../../components/modals/ClassModal";
+import Loader from "../../components/Loader";
 
 const Classes = () => {
   const { currentUser } = useSchoolStore();
@@ -16,6 +17,7 @@ const Classes = () => {
   const [search, setSearch] = useState("");
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [editingClassId, setEditingClassId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
   const initial = {
     classId: "",
@@ -32,7 +34,19 @@ const Classes = () => {
 
   //fetch classes
   useEffect(() => {
-    getClasses();
+   const loadClasses = async () => {
+     setLoading(true);
+
+     try {
+       await getClasses();
+     } catch (error) {
+       console.log(error);
+     } finally {
+       setLoading(false);
+     }
+    };
+    
+    loadClasses()
   }, [getClasses]);
 
   // Classes visible to each role
@@ -121,6 +135,11 @@ const Classes = () => {
 
     toast.success("Class joined successfully");
   };
+
+  // loading spinner 
+  if (loading) {
+    return <Loader />;
+  }
 
   return (
     <div className="mx-auto w-full max-w-7xl p-2 lg:p-4">

@@ -6,7 +6,7 @@ import type {
   CreateClass,
 } from "../../type/classType";
 import { validateClass } from "../../lib/utils/validateClass";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useClasses } from "../../store/useClasses";
 import { toast } from "react-toastify";
 import type { User } from "../../type/type";
@@ -43,6 +43,9 @@ const ClassModal = ({
     { label: string; value: string }[]
   >([]);
 
+  const [isLoading,setIsLoading]=useState(false)
+  const isSubmitting = useRef(false);
+  
   //fetch classes and subjects
   useEffect(() => {
     const loadOptions = async () => {
@@ -85,74 +88,77 @@ const ClassModal = ({
       ),
   );
 
-  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
+ const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+   e.preventDefault();
 
-    // Validation
-    const validationErrors = validateClass(formData);
-    setErrors(validationErrors);
-    // Stop if there are errors
-    if (Object.keys(validationErrors).length > 0) {
-      return;
-    }
+   // Validation
+   const validationErrors = validateClass(formData);
+   setErrors(validationErrors);
 
-    // EDIT
-    if (editingClassId !== null) {
-      const success = await updateClass(editingClassId, {
-        classId: formData.classId,
-        subjectId: formData.subjectId,
-        time: formData.time,
-      });
+   if (Object.keys(validationErrors).length > 0) {
+     return;
+   }
 
-      if (!success) {
-        toast.error("Failed to update class");
-        return;
-      }
+   // Prevent rapid clicks
+   if (isSubmitting.current) return;
 
-      toast.success("Class updated successfully");
+   isSubmitting.current = true;
+   setIsLoading(true)
 
-      setEditingClassId(null);
-      setFormData(initial);
-      setSearch("");
+   try {
+     // EDIT
+     if (editingClassId !== null) {
+       const success = await updateClass(editingClassId, {
+         classId: formData.classId,
+         subjectId: formData.subjectId,
+         time: formData.time,
+       });
 
-      // Close popover
-      const modal = document.getElementById("create-class-modal");
+       if (!success) {
+         toast.error("Failed to update class");
+         return;
+       }
 
-      if (modal instanceof HTMLElement) {
-        modal.hidePopover();
-      }
+       toast.success("Class updated successfully");
+     } else {
+       // CREATE
+       const newClass: CreateClass = {
+         classId: formData.classId,
+         subjectId: formData.subjectId,
+         time: formData.time,
+         teacherId: currentUser.id,
+       };
 
-      return;
-    }
+       const success = await addClass(newClass);
 
-    // CREATE
-    const newClass: CreateClass = {
-      classId: formData.classId,
-      subjectId: formData.subjectId,
-      time: formData.time,
-      teacherId: currentUser.id,
-    };
+       if (!success) {
+         toast.error("Failed to create a class");
+         return;
+       }
 
-    const success = await addClass(newClass);
+       toast.success("Class created successfully");
+     }
 
-    if (!success) {
-      toast.error("Failed to create a class");
-      return;
-    }
-    toast.success("Class created successfully");
+     // Reset after successful create or edit
+     setEditingClassId(null);
+     setFormData(initial);
+     setSearch("");
 
-    setEditingClassId(null);
-    setFormData(initial);
+     // Close popover
+     const modal = document.getElementById("create-class-modal");
 
-    //Close popover
-    const modal = document.getElementById("create-class-modal");
-
-    if (modal instanceof HTMLElement) {
-      modal.hidePopover();
-    }
-
-    return;
-  };
+     if (modal instanceof HTMLElement) {
+       modal.hidePopover();
+     }
+   } catch (error) {
+     console.error(error);
+     toast.error("Something went wrong");
+   } finally {
+     // Allow another submission
+     isSubmitting.current = false;
+     setIsLoading(false)
+   }
+ };
 
   return (
     <>
@@ -228,7 +234,11 @@ const ClassModal = ({
                 type="submit"
                 className="btn border-none bg-teal-600 rounded-xl text-white hover:bg-teal-700"
               >
-                <FiPlus size={17} />
+                {isLoading ? (
+                  <span className="loading loading-spinner  loading-sm "></span>
+                ) : (
+                  <FiPlus size={17} />
+                )}
                 {editingClassId !== null ? "Save Changes" : "Create"}
               </button>
             </div>

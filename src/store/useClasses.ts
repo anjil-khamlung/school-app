@@ -19,7 +19,7 @@ export const useClasses = create<ClassesStore>((set, get) => ({
       classesJoined(studentId)
     `,
       )
-      .order("classId", { ascending: true });
+      .order("classId", { ascending: false });
 
     if (error) {
       console.error(error);

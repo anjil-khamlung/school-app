@@ -18,6 +18,7 @@ interface SubmitAssignmentModalProps {
   title?: string;
   assignmentQuestions?: AssignmentQuestion[];
   assignmentAnswers?: AssignmentAnswer[];
+  isLoading: boolean;
 }
 
 const SubmitAssignmentModal = ({
@@ -29,6 +30,7 @@ const SubmitAssignmentModal = ({
   title,
   assignmentQuestions,
   assignmentAnswers,
+  isLoading,
 }: SubmitAssignmentModalProps) => {
   const [answers, setAnswers] = useState<Record<string, string>>({});
 
@@ -313,6 +315,9 @@ const SubmitAssignmentModal = ({
                 }}
                 className="cursor-pointer rounded-xl bg-teal-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
+                {isLoading && (
+                  <span className="loading loading-spinner  loading-sm mr-2"></span>
+                )}
                 Submit Assignment
               </button>
             </div>
@@ -323,6 +328,9 @@ const SubmitAssignmentModal = ({
               disabled={isGraded}
               className="cursor-pointer rounded-xl bg-teal-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
+              {isLoading && (
+                <span className="loading loading-spinner  loading-sm mr-2"></span>
+              )}
               {isGraded ? "Submitted" : "submit"}
             </button>
           )}

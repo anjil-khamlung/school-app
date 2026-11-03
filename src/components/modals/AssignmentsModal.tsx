@@ -9,7 +9,7 @@ import type {
 } from "../../type/AssignmentType";
 import { validateAssignment } from "../../lib/utils/validateAssignment";
 import { useAssignments } from "../../store/useAssignments";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import type { User } from "../../type/type";
 import { useClasses } from "../../store/useClasses";
@@ -60,6 +60,11 @@ const AssignmentModal = ({
     { label: string; value: string }[]
   >([]);
 
+  const [isLoading, setIsLoading] = useState(false);
+
+  const isSubmitting = useRef(false);
+
+  // fetch classes and subjects
   useEffect(() => {
     const loadOptions = async () => {
       const classes = await getClass();
@@ -130,7 +135,7 @@ const AssignmentModal = ({
     ),
   );
 
-  //Create assignment
+  //Create or edit assignment
   const handleCreateAssignment = async (
     e: React.SubmitEvent<HTMLFormElement>,
   ) => {
@@ -157,135 +162,148 @@ const AssignmentModal = ({
       return;
     }
 
-    // EDIT
-    if (editingAssignmentId !== null) {
-      const success = await updateAssignment(editingAssignmentId, {
-        title: formData.title,
-        classSubjectId: selectedClass.id,
-        dueDate: formData.dueDate,
-        description: formData.description,
-      });
+    if (isSubmitting.current) return;
 
-      if (!success) {
-        toast.error("Failed to update assignment");
+    isSubmitting.current = true;
+    setIsLoading(true);
+
+    try {
+      // EDIT
+      if (editingAssignmentId !== null) {
+        const success = await updateAssignment(editingAssignmentId, {
+          title: formData.title,
+          classSubjectId: selectedClass.id,
+          dueDate: formData.dueDate,
+          description: formData.description,
+        });
+
+        if (!success) {
+          toast.error("Failed to update assignment");
+          return;
+        }
+
+        //Remove deleted questions from supabase
+        const existingQuestions =
+          await getAssignmentQuestions(editingAssignmentId);
+
+        const remainingIds = questions.map((item) => item.id).filter(Boolean);
+
+        const deletedQuestions = existingQuestions.filter(
+          (item) => !remainingIds.includes(item.id),
+        );
+
+        for (const item of deletedQuestions) {
+          if (!item.id) continue;
+          const success = await deleteAssignmentQuestion(item.id);
+
+          if (!success) {
+            toast.error("Failed to delete question");
+            return;
+          }
+        }
+
+        // Update / add questions
+        for (const [index, item] of questions.entries()) {
+          if (item.id) {
+            // Existing question → update it
+            const success = await updateAssignmentQuestion(
+              item.id,
+              item.question,
+              Number(item.marks),
+            );
+
+            if (!success) {
+              toast.error("Failed to update question");
+              return;
+            }
+          } else {
+            // New question → insert it
+            const success = await addAssignmentQuestions(
+              editingAssignmentId,
+              item.question,
+              Number(item.marks),
+
+              index + 1,
+            );
+
+            if (!success) {
+              toast.error("Failed to add question");
+              return;
+            }
+          }
+        }
+
+        toast.success("Assignment updated successfully");
+
+        setEditingAssignmentId(null);
+        setFormData(initial);
+        setQuestions([{ question: "", marks: 25 }]);
+
+        //close popover modal
+        const modal = document.getElementById("create-assignment-modal");
+
+        if (modal instanceof HTMLElement) {
+          modal.hidePopover();
+        }
+
         return;
       }
 
-      //Remove deleted questions from supabase
-      const existingQuestions =
-        await getAssignmentQuestions(editingAssignmentId);
+      // CREATE
+      const newAssignment = {
+        title: formData.title,
+        classSubjectId: selectedClass.id,
+        description: formData.description,
+        dueDate: formData.dueDate,
+        teacherId: currentUser.id,
+      };
 
-      const remainingIds = questions.map((item) => item.id).filter(Boolean);
+      const assignment = await addAssignment(newAssignment);
 
-      const deletedQuestions = existingQuestions.filter(
-        (item) => !remainingIds.includes(item.id),
-      );
+      if (!assignment) {
+        toast.error("Failed to create assignment");
+        return;
+      }
 
-      for (const item of deletedQuestions) {
-        if (!item.id) continue;
-        const success = await deleteAssignmentQuestion(item.id);
+      // Add questions
+      for (const [index, item] of questions.entries()) {
+        if (!item.question.trim()) {
+          toast.error(`Question ${index + 1} cannot be empty`);
+          return;
+        }
+
+        const success = await addAssignmentQuestions(
+          assignment.id,
+          item.question,
+          Number(item.marks),
+          index + 1,
+        );
 
         if (!success) {
-          toast.error("Failed to delete question");
+          toast.error(`Failed to add question ${index + 1}`);
           return;
         }
       }
 
-      // Update / add questions
-      for (const [index, item] of questions.entries()) {
-        if (item.id) {
-          // Existing question → update it
-          const success = await updateAssignmentQuestion(
-            item.id,
-            item.question,
-            Number(item.marks),
-          );
+      toast.success("Assignment created successfully");
 
-          if (!success) {
-            toast.error("Failed to update question");
-            return;
-          }
-        } else {
-          // New question → insert it
-          const success = await addAssignmentQuestions(
-            editingAssignmentId,
-            item.question,
-            Number(item.marks),
-
-            index + 1,
-          );
-
-          if (!success) {
-            toast.error("Failed to add question");
-            return;
-          }
-        }
-      }
-
-      toast.success("Assignment updated successfully");
-
-      setEditingAssignmentId(null);
       setFormData(initial);
       setQuestions([{ question: "", marks: 25 }]);
+      setSearch("");
+      loadData();
 
-      //close popover modal
+      // Close popover
       const modal = document.getElementById("create-assignment-modal");
 
       if (modal instanceof HTMLElement) {
         modal.hidePopover();
       }
-
-      return;
-    }
-
-    // CREATE
-    const newAssignment = {
-      title: formData.title,
-      classSubjectId: selectedClass.id,
-      description: formData.description,
-      dueDate: formData.dueDate,
-      teacherId: currentUser.id,
-    };
-
-    const assignment = await addAssignment(newAssignment);
-
-    if (!assignment) {
-      toast.error("Failed to create assignment");
-      return;
-    }
-
-    // Add questions
-    for (const [index, item] of questions.entries()) {
-      if (!item.question.trim()) {
-        toast.error(`Question ${index + 1} cannot be empty`);
-        return;
-      }
-
-      const success = await addAssignmentQuestions(
-        assignment.id,
-        item.question,
-        Number(item.marks),
-        index + 1,
-      );
-
-      if (!success) {
-        toast.error(`Failed to add question ${index + 1}`);
-        return;
-      }
-    }
-
-    toast.success("Assignment created successfully");
-
-    setFormData(initial);
-    setQuestions([{ question: "", marks: 25 }]);
-    setSearch("");
-    loadData()
-
-    // Close popover
-    const modal = document.getElementById("create-assignment-modal");
-
-    if (modal instanceof HTMLElement) {
-      modal.hidePopover();
+    } catch (error) {
+      console.error(error);
+      toast.error("Something went wrong");
+    } finally {
+      isSubmitting.current = false;
+      setIsLoading(false);
     }
   };
 
@@ -480,7 +498,12 @@ const AssignmentModal = ({
               type="submit"
               className="btn border-none bg-teal-600 rounded-xl text-white hover:bg-teal-700"
             >
-              <FiPlus size={17} />
+              {isLoading ? (
+                <span className="loading loading-spinner  loading-sm "></span>
+              ) : (
+                <FiPlus size={17} />
+              )}
+
               {editingAssignmentId !== null ? "Save Changes" : "Create"}
             </button>
           </div>
