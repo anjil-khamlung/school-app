@@ -3,6 +3,7 @@ import type { User } from "../../type/type";
 import type { Class } from "../../type/classType";
 import { useUsers } from "../../store/useUsers";
 import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 interface ClassCardProps {
   item: Class;
@@ -23,6 +24,7 @@ const ClassCard = ({
 
   const isTeacher = user.role === "teacher";
   const isStudent = user.role === "student";
+  const navigate=useNavigate()
 
   useEffect(() => {
     getUsers();
@@ -42,9 +44,13 @@ const ClassCard = ({
     <div className="group rounded-2xl border border-slate-200 bg-white p-6 xl:p-8 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-xl">
       {/* Top */}
       <div className="flex items-start justify-between">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-teal-600 transition group-hover:bg-teal-600 group-hover:text-white">
+        <button
+          onClick={() => navigate(`/${user.role}/classes/${item.id}`)}
+          aria-label="Open class details"
+          className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-xl bg-teal-50 text-teal-600 transition group-hover:bg-teal-600 group-hover:text-white hover:scale-105"
+        >
           <FiBookOpen size={23} />
-        </div>
+        </button>
       </div>
 
       {/* Name */}

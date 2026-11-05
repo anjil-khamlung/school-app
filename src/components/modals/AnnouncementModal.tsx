@@ -2,7 +2,6 @@ import { FiPlus, FiX } from "react-icons/fi";
 import TextArea from "../inputs/TextArea";
 import InputField from "../inputs/InputField";
 
-
 type AnnouncementFormData = {
   title: string;
   message: string;
@@ -19,7 +18,7 @@ type AnnouncementModalProps = {
   };
   handleSubmit: React.FormEventHandler<HTMLFormElement>;
   editingAnnouncementId: string | null;
-  isLoading:boolean
+  isLoading: boolean;
 };
 
 const AnnouncementModal = ({
@@ -38,7 +37,7 @@ const AnnouncementModal = ({
 
   return (
     <div className="modal modal-open">
-      <div className="modal-box w-full max-w-xl rounded-2xl bg-white p-6 shadow-xl">
+      <div className="modal-box w-full max-w-xl  rounded-2xl bg-white p-6 shadow-xl">
         {/* Header */}
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-lg font-bold text-slate-900">
@@ -121,9 +120,10 @@ const AnnouncementModal = ({
             </button>
           </div>
         </form>
-
       </div>
-    
+
+      {/* backdrop close  */}
+      <div className="modal-backdrop " onClick={onClose} />
     </div>
   );
 };

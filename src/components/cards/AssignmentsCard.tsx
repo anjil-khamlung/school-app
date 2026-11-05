@@ -14,6 +14,7 @@ import SubmitAssignmentModal from "../modals/SubmitAssignmentsModal";
 import type { Class } from "../../type/classType";
 import ResultModal from "../modals/ResultModal";
 import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
 
 interface AssignmentCardProps {
   assignment: Assignment;
@@ -51,11 +52,13 @@ const AssignmentCard = ({
     >(null);
   const isSubmitting = useRef(false);
   const [isLoading, setIsLoading] = useState(false);
+  const navigate=useNavigate()
   const isTeacher = user?.role === "teacher";
   const isStudent = user?.role === "student";
 
   const today = new Date();
   const dueDate = new Date(assignment.dueDate);
+  
   //check if submission date is over
   const isPastDueDate = today > dueDate;
 
@@ -68,9 +71,16 @@ const AssignmentCard = ({
       <div className="group rounded-2xl border border-slate-200 bg-white p-6 xl:p-8 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-xl">
         {/* Top */}
         <div className="flex items-start justify-between gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-teal-600 transition group-hover:bg-teal-600 group-hover:text-white">
+          <button
+            type="button"
+            onClick={() =>
+              navigate(`/${user.role}/assignments/${assignment.id}`)
+            }
+            aria-label="Open assignment details"
+            className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-xl bg-teal-50 text-teal-600 transition hover:scale-105 group-hover:bg-teal-600 group-hover:text-white"
+          >
             <FiFileText size={23} />
-          </div>
+          </button>
 
           {/* Teacher Submission Count */}
           {isTeacher ? (
