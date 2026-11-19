@@ -1,19 +1,12 @@
 import { useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import {
-  FiArrowLeft,
-  FiAward,
-  FiCalendar,
-  FiFileText,
-  FiUser,
-} from "react-icons/fi";
+import { useParams } from "react-router-dom";
+import { FiAward, FiCalendar, FiFileText, FiUser } from "react-icons/fi";
 import { useClasses } from "../store/useClasses";
 import { useAssignments } from "../store/useAssignments";
-
+import BackLink from "../components/BackLink";
 
 const AssignmentDetails = () => {
   const { assignmentId } = useParams();
-  const navigate = useNavigate();
 
   const { assignments, getAssignments } = useAssignments();
   const { classes, getClasses } = useClasses();
@@ -23,18 +16,15 @@ const AssignmentDetails = () => {
     getClasses();
   }, []);
 
-  const assignment = assignments.find((a) => (a.id) === assignmentId);
+  const assignment = assignments.find(
+    (assignment) => assignment.id === assignmentId,
+  );
 
   if (!assignment) {
     return (
       <div className="mx-auto max-w-3xl p-8">
-        <button
-          onClick={() => navigate(-1)}
-          className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-500 hover:text-teal-600"
-        >
-          <FiArrowLeft size={16} />
-          Back to assignments
-        </button>
+        <BackLink text="Back to assignments" />
+
         <p className="mt-10 text-center text-slate-500">
           Assignment not found.
         </p>
@@ -42,22 +32,16 @@ const AssignmentDetails = () => {
     );
   }
 
-  const selectedClass = classes.find((c) => c.id === assignment.classSubjectId);
+  const selectedClass = classes.find(
+    (cls) => cls.id === assignment.classSubjectId,
+  );
   const dueDate = new Date(assignment.dueDate);
   const isPastDueDate = new Date() > dueDate;
-
-
   const questions = assignment.assignmentQuestions ?? [];
 
   return (
     <div className="mx-auto max-w-4xl p-6 xl:p-8">
-      <button
-        onClick={() => navigate(-1)}
-        className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-teal-600"
-      >
-        <FiArrowLeft size={16} />
-        Back to assignments
-      </button>
+      <BackLink text="Back to assignments" />
 
       {/* Header */}
       <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:p-8">
@@ -125,31 +109,30 @@ const AssignmentDetails = () => {
           </div>
         </div>
       </div>
-      
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:p-8">
-          <h2 className="text-lg font-bold text-slate-900">
-            Questions ({questions.length})
-          </h2>
 
-          {questions.length === 0 ? (
-            <p className="mt-4 text-sm text-slate-500">
-              This assignment has no questions.
-            </p>
-          ) : (
-            <ol className="mt-4 space-y-3">
-              {questions.map((q, index) => (
-                <li
-                  key={q.id ?? index}
-                  className="flex gap-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-700"
-                >
-                  <span className="font-bold text-teal-600">{index + 1}.</span>
-                  <span>{q.question}</span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
-      
+      <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:p-8">
+        <h2 className="text-lg font-bold text-slate-900">
+          Questions ({questions.length})
+        </h2>
+
+        {questions.length === 0 ? (
+          <p className="mt-4 text-sm text-slate-500">
+            This assignment has no questions.
+          </p>
+        ) : (
+          <ol className="mt-4 space-y-3">
+            {questions.map((q, index) => (
+              <li
+                key={q.id ?? index}
+                className="flex gap-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-700"
+              >
+                <span className="font-bold text-teal-600">{index + 1}.</span>
+                <span>{q.question}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
     </div>
   );
 };

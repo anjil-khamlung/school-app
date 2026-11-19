@@ -26,6 +26,8 @@ interface AssignmentModalProps {
   questions: AssignmentQuestion[];
   setQuestions: React.Dispatch<React.SetStateAction<AssignmentQuestion[]>>;
   initialQuestions: AssignmentQuestion;
+  isAssignmentModalOpen: boolean;
+  setIsAssignmentModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const AssignmentModal = ({
@@ -40,6 +42,8 @@ const AssignmentModal = ({
   questions,
   setQuestions,
   initialQuestions,
+  isAssignmentModalOpen,
+  setIsAssignmentModalOpen,
 }: AssignmentModalProps) => {
   const {
     updateAssignment,
@@ -136,20 +140,14 @@ const AssignmentModal = ({
   );
 
   //Create or edit assignment
-  const handleCreateAssignment = async (
-    e: React.SubmitEvent<HTMLFormElement>,
-  ) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    // Validation
     const validationErrors = validateAssignment(formData, questions);
     setErrors(validationErrors);
-    // Stop if there are errors
-    if (Object.keys(validationErrors).length > 0) {
-      return;
-    }
 
-    //Find classSubject id
+    if (Object.keys(validationErrors).length > 0) return;
+
     const selectedClass = classes.find(
       (item) =>
         item.classId === formData.classId &&
@@ -162,13 +160,16 @@ const AssignmentModal = ({
       return;
     }
 
+    //disable rapid clicks
     if (isSubmitting.current) return;
 
     isSubmitting.current = true;
     setIsLoading(true);
 
     try {
-      // EDIT
+      let assignmentId = editingAssignmentId;
+
+      //  EDIT
       if (editingAssignmentId !== null) {
         const success = await updateAssignment(editingAssignmentId, {
           title: formData.title,
@@ -182,7 +183,7 @@ const AssignmentModal = ({
           return;
         }
 
-        //Remove deleted questions from supabase
+        // Find deleted questions
         const existingQuestions =
           await getAssignmentQuestions(editingAssignmentId);
 
@@ -194,6 +195,7 @@ const AssignmentModal = ({
 
         for (const item of deletedQuestions) {
           if (!item.id) continue;
+
           const success = await deleteAssignmentQuestion(item.id);
 
           if (!success) {
@@ -201,103 +203,68 @@ const AssignmentModal = ({
             return;
           }
         }
+      } else {
+        // CREATE
+        const assignment = await addAssignment({
+          title: formData.title,
+          classSubjectId: selectedClass.id,
+          description: formData.description,
+          dueDate: formData.dueDate,
+          teacherId: currentUser.id,
+        });
 
-        // Update / add questions
-        for (const [index, item] of questions.entries()) {
-          if (item.id) {
-            // Existing question → update it
-            const success = await updateAssignmentQuestion(
-              item.id,
-              item.question,
-              Number(item.marks),
-            );
+        if (!assignment) {
+          toast.error("Failed to create assignment");
+          return;
+        }
 
-            if (!success) {
-              toast.error("Failed to update question");
-              return;
-            }
-          } else {
-            // New question → insert it
-            const success = await addAssignmentQuestions(
-              editingAssignmentId,
-              item.question,
-              Number(item.marks),
+        assignmentId = assignment.id;
+      }
 
-              index + 1,
-            );
+      // Add or update questions (shared logic)
+      for (const [index, item] of questions.entries()) {
+        if (item.id) {
+          // EDIT existing question
+          const success = await updateAssignmentQuestion(
+            item.id,
+            item.question,
+            Number(item.marks),
+          );
 
-            if (!success) {
-              toast.error("Failed to add question");
-              return;
-            }
+          if (!success) {
+            toast.error("Failed to update question");
+            return;
+          }
+        } else {
+          // CREATE new question
+          const success = await addAssignmentQuestions(
+            assignmentId!,
+            item.question,
+            Number(item.marks),
+            index + 1,
+          );
+
+          if (!success) {
+            toast.error("Failed to add question");
+            return;
           }
         }
-
-        toast.success("Assignment updated successfully");
-
-        setEditingAssignmentId(null);
-        setFormData(initial);
-        setQuestions([{ question: "", marks: 25 }]);
-
-        //close popover modal
-        const modal = document.getElementById("create-assignment-modal");
-
-        if (modal instanceof HTMLElement) {
-          modal.hidePopover();
-        }
-
-        return;
       }
 
-      // CREATE
-      const newAssignment = {
-        title: formData.title,
-        classSubjectId: selectedClass.id,
-        description: formData.description,
-        dueDate: formData.dueDate,
-        teacherId: currentUser.id,
-      };
+      toast.success(
+        editingAssignmentId !== null
+          ? "Assignment updated successfully"
+          : "Assignment created successfully",
+      );
 
-      const assignment = await addAssignment(newAssignment);
+      loadData();
 
-      if (!assignment) {
-        toast.error("Failed to create assignment");
-        return;
-      }
-
-      // Add questions
-      for (const [index, item] of questions.entries()) {
-        if (!item.question.trim()) {
-          toast.error(`Question ${index + 1} cannot be empty`);
-          return;
-        }
-
-        const success = await addAssignmentQuestions(
-          assignment.id,
-          item.question,
-          Number(item.marks),
-          index + 1,
-        );
-
-        if (!success) {
-          toast.error(`Failed to add question ${index + 1}`);
-          return;
-        }
-      }
-
-      toast.success("Assignment created successfully");
-
+      // Common cleanup
+      setEditingAssignmentId(null);
       setFormData(initial);
       setQuestions([{ question: "", marks: 25 }]);
       setSearch("");
-      loadData();
-
-      // Close popover
-      const modal = document.getElementById("create-assignment-modal");
-
-      if (modal instanceof HTMLElement) {
-        modal.hidePopover();
-      }
+      setIsAssignmentModalOpen(false);
     } catch (error) {
       console.error(error);
       toast.error("Something went wrong");
@@ -308,219 +275,223 @@ const AssignmentModal = ({
   };
 
   return (
-    <div id="create-assignment-modal" popover="auto" className="modal">
-      <div className="modal-box max-h-[98vh] max-w-2xl overflow-y-auto bg-white">
-        <h3 className="text-xl font-bold text-slate-900">
-          {editingAssignmentId !== null
-            ? "Edit Assignment"
-            : "Create Assignment"}
-        </h3>
+    isAssignmentModalOpen && (
+      <div className="modal modal-open">
+        <div className="modal-box max-h-[98vh] max-w-2xl overflow-y-auto bg-white">
+          <h3 className="text-xl font-bold text-slate-900">
+            {editingAssignmentId !== null
+              ? "Edit Assignment"
+              : "Create Assignment"}
+          </h3>
 
-        <form onSubmit={handleCreateAssignment} className="mt-5">
-          <div className="grid items-start gap-4 sm:grid-cols-2">
-            {/* Title */}
-            <InputField
-              label="Assignment title"
-              type="text"
-              name="title"
-              value={formData.title}
-              setFormData={setFormData}
-              placeholder="e.g. Importance of Education"
-              error={errors.title}
-            />
-
-            {/* Class */}
-            <SelectField
-              label="Class"
-              placeholder="Select class"
-              value={formData.classId}
-              options={availableClassOptions}
-              error={errors.classId}
-              onChange={(value) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  classId: value,
-                }))
-              }
-            />
-
-            {/* Due Date */}
-            <div className="relative">
+          <form onSubmit={handleSubmit} className="mt-5">
+            <div className="grid items-start gap-4 sm:grid-cols-2">
+              {/* Title */}
               <InputField
-                label="Date"
-                type="date"
-                name="dueDate"
-                value={formData.dueDate}
+                label="Assignment title"
+                type="text"
+                name="title"
+                value={formData.title}
                 setFormData={setFormData}
-                error={errors.dueDate}
+                placeholder="e.g. Importance of Education"
+                error={errors.title}
               />
 
-              <FiCalendar
-                className="pointer-events-none absolute right-12 top-2/3 -translate-y-1/2 text-slate-400"
-                size={18}
+              {/* Class */}
+              <SelectField
+                label="Class"
+                placeholder="Select class"
+                value={formData.classId}
+                options={availableClassOptions}
+                error={errors.classId}
+                onChange={(value) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    classId: value,
+                  }))
+                }
               />
-            </div>
 
-            {/* Subjects */}
-            <SelectField
-              label="Subjects"
-              placeholder="Select subject"
-              value={formData.subjectId}
-              options={availableSubjectOptions}
-              error={errors.subjectId}
-              onChange={(value) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  subjectId: value,
-                }))
-              }
-            />
+              {/* Due Date */}
+              <div className="relative">
+                <InputField
+                  label="Date"
+                  type="date"
+                  name="dueDate"
+                  value={formData.dueDate}
+                  setFormData={setFormData}
+                  error={errors.dueDate}
+                />
 
-            {/* Description */}
-            <TextArea
-              label="Description"
-              name="description"
-              value={formData.description}
-              setFormData={setFormData}
-              placeholder="Assignment description"
-              rows={1}
-              error={errors.description}
-            />
-          </div>
-
-          {/* Questions */}
-          <div className="mt-6">
-            <div className="mb-3 flex items-center justify-between">
-              <div>
-                <h4 className="font-semibold text-slate-900">Questions</h4>
-                <p className="text-sm text-slate-500">
-                  Add questions for this assignment.
-                </p>
+                <FiCalendar
+                  className="pointer-events-none absolute right-12 top-2/3 -translate-y-1/2 text-slate-400"
+                  size={18}
+                />
               </div>
 
-              <button
-                type="button"
-                onClick={addQuestion}
-                className="btn btn-sm rounded-xl border-none bg-teal-600 text-white hover:bg-teal-700"
-              >
-                <FiPlus size={16} />
-                Add Question
-              </button>
+              {/* Subjects */}
+              <SelectField
+                label="Subjects"
+                placeholder="Select subject"
+                value={formData.subjectId}
+                options={availableSubjectOptions}
+                error={errors.subjectId}
+                onChange={(value) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    subjectId: value,
+                  }))
+                }
+              />
+
+              {/* Description */}
+              <TextArea
+                label="Description"
+                name="description"
+                value={formData.description}
+                setFormData={setFormData}
+                placeholder="Assignment description"
+                rows={1}
+                error={errors.description}
+              />
             </div>
 
-            <div className="space-y-4">
-              {questions.map((item, index) => (
-                <div
-                  key={index}
-                  className="rounded-xl border border-slate-200 bg-slate-50 p-4"
-                >
-                  <div className="mb-3 flex items-center justify-between">
-                    <span className="font-semibold text-slate-700">
-                      Question {index + 1}
-                    </span>
+            {/* Questions */}
+            <div className="mt-6">
+              <div className="mb-3 flex items-center justify-between">
+                <div>
+                  <h4 className="font-semibold text-slate-900">Questions</h4>
+                  <p className="text-sm text-slate-500">
+                    Add questions for this assignment.
+                  </p>
+                </div>
 
-                    {questions.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => removeQuestion(index)}
-                        className="rounded-lg p-2 text-red-500 hover:bg-red-50"
-                      >
-                        <FiTrash2 size={17} />
-                      </button>
+                <button
+                  type="button"
+                  onClick={addQuestion}
+                  className="btn btn-sm rounded-xl border-none bg-teal-600 text-white hover:bg-teal-700"
+                >
+                  <FiPlus size={16} />
+                  Add Question
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                {questions.map((item, index) => (
+                  <div
+                    key={index}
+                    className="rounded-xl border border-slate-200 bg-slate-50 p-4"
+                  >
+                    <div className="mb-3 flex items-center justify-between">
+                      <span className="font-semibold text-slate-700">
+                        Question {index + 1}
+                      </span>
+
+                      {questions.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => removeQuestion(index)}
+                          className="rounded-lg p-2 text-red-500 hover:bg-red-50"
+                        >
+                          <FiTrash2 size={17} />
+                        </button>
+                      )}
+                    </div>
+
+                    <textarea
+                      name={`question-${index}`}
+                      value={item.question}
+                      onChange={(e) =>
+                        updateQuestion(index, "question", e.target.value)
+                      }
+                      placeholder="Enter your question..."
+                      rows={2}
+                      className="textarea textarea-bordered w-full min-h-10 resize-none bg-white"
+                    />
+                    {/* questin error  */}
+                    {errors[`question-${index}`] && (
+                      <p className="text-sm text-red-500">
+                        {errors[`question-${index}`]}
+                      </p>
+                    )}
+
+                    <div className="mt-3 flex items-start gap-3">
+                      <label className="pt-3 text-sm font-medium text-slate-700">
+                        Marks
+                      </label>
+
+                      <input
+                        name={`marks-${index}`}
+                        type="text"
+                        value={item.marks}
+                        onChange={(e) =>
+                          updateQuestion(index, "marks", e.target.value)
+                        }
+                        className="input input-bordered w-24 bg-white "
+                      />
+                    </div>
+                    {/* marks error  */}
+                    {errors[`marks-${index}`] && (
+                      <p className="mt-1 text-sm text-red-500">
+                        {errors[`marks-${index}`]}
+                      </p>
                     )}
                   </div>
-
-                  <textarea
-                    value={item.question}
-                    onChange={(e) =>
-                      updateQuestion(index, "question", e.target.value)
-                    }
-                    placeholder="Enter your question..."
-                    rows={2}
-                    className="textarea textarea-bordered w-full min-h-10 resize-none bg-white"
-                  />
-                  {/* questin error  */}
-                  {errors[`question-${index}`] && (
-                    <p className="text-sm text-red-500">
-                      {errors[`question-${index}`]}
-                    </p>
-                  )}
-
-                  <div className="mt-3 flex items-start gap-3">
-                    <label className="pt-3 text-sm font-medium text-slate-700">
-                      Marks
-                    </label>
-
-                    <input
-                      type="text"
-                      value={item.marks}
-                      onChange={(e) =>
-                        updateQuestion(index, "marks", e.target.value)
-                      }
-                      className="input input-bordered w-24 bg-white "
-                    />
-                  </div>
-                  {/* marks error  */}
-                  {errors[`marks-${index}`] && (
-                    <p className="mt-1 text-sm text-red-500">
-                      {errors[`marks-${index}`]}
-                    </p>
-                  )}
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
 
-          {/* Actions */}
-          <div className="modal-action">
-            <button
-              type="button"
-              popoverTarget="create-assignment-modal"
-              popoverTargetAction="hide"
-              onClick={() => {
-                setEditingAssignmentId(null);
-                setFormData(initial);
-                setSearch("");
-                setErrors({});
-                setQuestions([
-                  {
-                    question: "",
-                    marks: 25,
-                  },
-                ]);
-              }}
-              className="btn border-none bg-red-600 rounded-xl text-white hover:bg-red-700"
-            >
-              Cancel
-            </button>
+            {/* Actions */}
+            <div className="modal-action">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsAssignmentModalOpen(false);
+                  setEditingAssignmentId(null);
+                  setFormData(initial);
+                  setSearch("");
+                  setErrors({});
+                  setQuestions([
+                    {
+                      question: "",
+                      marks: 25,
+                    },
+                  ]);
+                }}
+                className="btn border-none bg-red-600 rounded-xl text-white hover:bg-red-700"
+              >
+                Cancel
+              </button>
 
-            <button
-              type="submit"
-              className="btn border-none bg-teal-600 rounded-xl text-white hover:bg-teal-700"
-            >
-              {isLoading ? (
-                <span className="loading loading-spinner  loading-sm "></span>
-              ) : (
-                <FiPlus size={17} />
-              )}
+              <button
+                type="submit"
+                className="btn border-none bg-teal-600 rounded-xl text-white hover:bg-teal-700"
+              >
+                {isLoading ? (
+                  <span className="loading loading-spinner  loading-sm "></span>
+                ) : (
+                  <FiPlus size={17} />
+                )}
 
-              {editingAssignmentId !== null ? "Save Changes" : "Create"}
-            </button>
-          </div>
-        </form>
+                {editingAssignmentId !== null ? "Save Changes" : "Create"}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        {/* Backdrop close */}
+        <div
+          className="modal-backdrop"
+          onClick={() => {
+            setIsAssignmentModalOpen(false);
+            setEditingAssignmentId(null);
+            setFormData(initial);
+            setSearch("");
+            setErrors({});
+          }}
+        />
       </div>
-
-      {/* Backdrop close */}
-      <div
-        className="modal-backdrop"
-        onClick={(e) => {
-          const modal = e.currentTarget.parentElement;
-          if (modal instanceof HTMLElement) {
-            modal.hidePopover();
-          }
-        }}
-      />
-    </div>
+    )
   );
 };
 

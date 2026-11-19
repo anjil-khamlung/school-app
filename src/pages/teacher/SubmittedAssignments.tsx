@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import {  useParams } from "react-router-dom";
 import {
-  FiArrowLeft,
   FiBookOpen,
   FiCalendar,
   FiCircle,
@@ -17,10 +16,10 @@ import SubmitAssignmentModal from "../../components/modals/SubmitAssignmentsModa
 import { toast } from "react-toastify";
 import { useClasses } from "../../store/useClasses";
 import Loader from "../../components/Loader";
+import BackLink from "../../components/BackLink";
 
 const SubmittedAssignments = () => {
   const { classSubjectId } = useParams();
-  const navigate = useNavigate();
 
   const {
     assignments,
@@ -95,19 +94,13 @@ const SubmittedAssignments = () => {
   const subject = currentClass?.subject?.subjectName;
 
   return (
-    <div className="p-1">
+    <div className="mx-auto w-full max-w-7xl p-2 lg:p-4">
       {/* Header */}
       <div className="mb-6">
-        <button
-          onClick={() => navigate(-1)}
-          className="mb-4 flex items-center gap-2 text-sm font-medium cursor-pointer text-slate-600 hover:text-teal-600"
-        >
-          <FiArrowLeft size={17} />
-          Go Back
-        </button>
+        <BackLink text="Back to available assignments" />
 
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold text-teal-600 mr-4">
+          <h1 className="text-2xl font-bold text-slate-900 mr-4">
             Submitted Assignments
           </h1>
           <FiCircle size={7} className="fill-orange-400 text-orange-400" />

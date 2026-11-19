@@ -20,6 +20,8 @@ interface ClassModalProps {
   setEditingClassId: React.Dispatch<React.SetStateAction<string | null>>;
   initial: ClassFormData;
   setSearch: React.Dispatch<React.SetStateAction<string | "">>;
+  isOpen: boolean;
+  setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const ClassModal = ({
@@ -31,6 +33,8 @@ const ClassModal = ({
   setEditingClassId,
   initial,
   setSearch,
+  isOpen,
+  setIsOpen,
 }: ClassModalProps) => {
   const { addClass, updateClass, getClass, getClasses, getSubjects, classes } =
     useClasses();
@@ -43,9 +47,9 @@ const ClassModal = ({
     { label: string; value: string }[]
   >([]);
 
-  const [isLoading,setIsLoading]=useState(false)
+  const [isLoading, setIsLoading] = useState(false);
   const isSubmitting = useRef(false);
-  
+
   //fetch classes and subjects
   useEffect(() => {
     const loadOptions = async () => {
@@ -88,174 +92,170 @@ const ClassModal = ({
       ),
   );
 
- const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-   e.preventDefault();
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
 
-   // Validation
-   const validationErrors = validateClass(formData);
-   setErrors(validationErrors);
+    // Validation
+    const validationErrors = validateClass(formData);
+    setErrors(validationErrors);
 
-   if (Object.keys(validationErrors).length > 0) {
-     return;
-   }
+    if (Object.keys(validationErrors).length > 0) {
+      return;
+    }
 
-   // Prevent rapid clicks
-   if (isSubmitting.current) return;
+    // Prevent rapid clicks
+    if (isSubmitting.current) return;
 
-   isSubmitting.current = true;
-   setIsLoading(true)
+    isSubmitting.current = true;
+    setIsLoading(true);
 
-   try {
-     // EDIT
-     if (editingClassId !== null) {
-       const success = await updateClass(editingClassId, {
-         classId: formData.classId,
-         subjectId: formData.subjectId,
-         time: formData.time,
-       });
+    try {
+      // EDIT
+      if (editingClassId !== null) {
+        const success = await updateClass(editingClassId, {
+          classId: formData.classId,
+          subjectId: formData.subjectId,
+          time: formData.time,
+        });
 
-       if (!success) {
-         toast.error("Failed to update class");
-         return;
-       }
+        if (!success) {
+          toast.error("Failed to update class");
+          return;
+        }
 
-       toast.success("Class updated successfully");
-     } else {
-       // CREATE
-       const newClass: CreateClass = {
-         classId: formData.classId,
-         subjectId: formData.subjectId,
-         time: formData.time,
-         teacherId: currentUser.id,
-       };
+        toast.success("Class updated successfully");
+      } else {
+        // CREATE
+        const newClass: CreateClass = {
+          classId: formData.classId,
+          subjectId: formData.subjectId,
+          time: formData.time,
+          teacherId: currentUser.id,
+        };
 
-       const success = await addClass(newClass);
+        const success = await addClass(newClass);
 
-       if (!success) {
-         toast.error("Failed to create a class");
-         return;
-       }
+        if (!success) {
+          toast.error("Failed to create a class");
+          return;
+        }
 
-       toast.success("Class created successfully");
-     }
+        toast.success("Class created successfully");
+      }
 
-     // Reset after successful create or edit
-     setEditingClassId(null);
-     setFormData(initial);
-     setSearch("");
-
-     // Close popover
-     const modal = document.getElementById("create-class-modal");
-
-     if (modal instanceof HTMLElement) {
-       modal.hidePopover();
-     }
-   } catch (error) {
-     console.error(error);
-     toast.error("Something went wrong");
-   } finally {
-     // Allow another submission
-     isSubmitting.current = false;
-     setIsLoading(false)
-   }
- };
+      // Reset after successful create or edit
+      setEditingClassId(null);
+      setFormData(initial);
+      setSearch("");
+      setIsOpen(false);
+    } catch (error) {
+      console.error(error);
+      toast.error("Something went wrong");
+    } finally {
+      // Allow another submission
+      isSubmitting.current = false;
+      setIsLoading(false);
+    }
+  };
 
   return (
     <>
       {/* Modal */}
-      <div id="create-class-modal" popover="auto" className="modal">
-        <div className="modal-box  max-w-2xl overflow-visible bg-white">
-          <h3 className="text-xl font-bold text-slate-900">
-            {editingClassId !== null ? "Edit Class" : "Create New Class"}
-          </h3>
+      {isOpen && (
+        <div className="modal modal-open">
+          <div className="modal-box  max-w-2xl overflow-visible bg-white">
+            <h3 className="text-xl font-bold text-slate-900">
+              {editingClassId !== null ? "Edit Class" : "Create New Class"}
+            </h3>
 
-          <form onSubmit={handleSubmit} className="mt-5">
-            <div className="grid gap-5 sm:grid-cols-2">
-              <SelectField
-                label="Class"
-                placeholder="Select Class"
-                value={formData.classId}
-                options={classOptions}
-                error={errors.classId}
-                onChange={(value) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    classId: value,
-                  }))
-                }
-              />
+            <form onSubmit={handleSubmit} className="mt-5">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <SelectField
+                  label="Class"
+                  placeholder="Select Class"
+                  value={formData.classId}
+                  options={classOptions}
+                  error={errors.classId}
+                  onChange={(value) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      classId: value,
+                    }))
+                  }
+                />
 
-              <SelectField
-                label="Subject"
-                placeholder="Select Subject"
-                value={formData.subjectId}
-                options={availableSubjectOptions}
-                error={errors.subjectId}
-                onChange={(value) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    subjectId: value,
-                  }))
-                }
-              />
+                <SelectField
+                  label="Subject"
+                  placeholder="Select Subject"
+                  value={formData.subjectId}
+                  options={availableSubjectOptions}
+                  error={errors.subjectId}
+                  onChange={(value) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      subjectId: value,
+                    }))
+                  }
+                />
 
-              <SelectField
-                label="Time"
-                placeholder="Select Time"
-                value={formData.time}
-                options={availableTimeOptions}
-                error={errors.time}
-                onChange={(value) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    time: value,
-                  }))
-                }
-              />
-            </div>
+                <SelectField
+                  label="Time"
+                  placeholder="Select Time"
+                  value={formData.time}
+                  options={availableTimeOptions}
+                  error={errors.time}
+                  onChange={(value) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      time: value,
+                    }))
+                  }
+                />
+              </div>
 
-            <div className="modal-action">
-              <button
-                type="button"
-                popoverTarget="create-class-modal"
-                popoverTargetAction="hide"
-                onClick={() => {
-                  setEditingClassId(null);
-                  setFormData(initial);
-                  setSearch("");
-                  setErrors({});
-                }}
-                className="btn border-none bg-red-600 rounded-xl text-white hover:bg-red-700"
-              >
-                Cancel
-              </button>
+              <div className="modal-action">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsOpen(false);
+                    setEditingClassId(null);
+                    setFormData(initial);
+                    setSearch("");
+                    setErrors({});
+                  }}
+                  className="btn border-none bg-red-600 rounded-xl text-white hover:bg-red-700"
+                >
+                  Cancel
+                </button>
 
-              <button
-                type="submit"
-                className="btn border-none bg-teal-600 rounded-xl text-white hover:bg-teal-700"
-              >
-                {isLoading ? (
-                  <span className="loading loading-spinner  loading-sm "></span>
-                ) : (
-                  <FiPlus size={17} />
-                )}
-                {editingClassId !== null ? "Save Changes" : "Create"}
-              </button>
-            </div>
-          </form>
+                <button
+                  type="submit"
+                  className="btn border-none bg-teal-600 rounded-xl text-white hover:bg-teal-700"
+                >
+                  {isLoading ? (
+                    <span className="loading loading-spinner  loading-sm "></span>
+                  ) : (
+                    <FiPlus size={17} />
+                  )}
+                  {editingClassId !== null ? "Save Changes" : "Create"}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* Backdrop close */}
+          <div
+            className="modal-backdrop"
+            onClick={() => {
+              setIsOpen(false);
+              setEditingClassId(null);
+              setFormData(initial);
+              setSearch("");
+              setErrors({});
+            }}
+          />
         </div>
-
-        {/* Backdrop close */}
-        <div
-          className="modal-backdrop"
-          onClick={(e) => {
-            const modal = e.currentTarget.parentElement;
-            if (modal instanceof HTMLElement) {
-              modal.hidePopover();
-            }
-          }}
-        />
-      </div>
+      )}
     </>
   );
 };

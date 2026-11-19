@@ -13,11 +13,11 @@ import Loader from "../../components/Loader";
 const Classes = () => {
   const { currentUser } = useSchoolStore();
   const { classes, getClasses, joinClass, deleteClass } = useClasses();
-
   const [search, setSearch] = useState("");
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [editingClassId, setEditingClassId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [isClassModalOpen, setIsClassModalOpen] = useState(false);
 
   const initial = {
     classId: "",
@@ -34,19 +34,19 @@ const Classes = () => {
 
   //fetch classes
   useEffect(() => {
-   const loadClasses = async () => {
-     setLoading(true);
+    const loadClasses = async () => {
+      setLoading(true);
 
-     try {
-       await getClasses();
-     } catch (error) {
-       console.log(error);
-     } finally {
-       setLoading(false);
-     }
+      try {
+        await getClasses();
+      } catch (error) {
+        console.log(error);
+      } finally {
+        setLoading(false);
+      }
     };
-    
-    loadClasses()
+
+    loadClasses();
   }, [getClasses]);
 
   // Classes visible to each role
@@ -95,11 +95,7 @@ const Classes = () => {
     setEditingClassId(classId);
 
     // Open the popover
-    const modal = document.getElementById("create-class-modal");
-
-    if (modal instanceof HTMLElement) {
-      modal.showPopover();
-    }
+    setIsClassModalOpen(true);
   };
 
   // Delete class
@@ -136,7 +132,7 @@ const Classes = () => {
     toast.success("Class joined successfully");
   };
 
-  // loading spinner 
+  // loading spinner
   if (loading) {
     return <Loader />;
   }
@@ -170,9 +166,7 @@ const Classes = () => {
         {/* Create / Cancel Class */}
         {isTeacher && (
           <button
-            type="button"
-            popoverTarget="create-class-modal"
-            popoverTargetAction="show"
+            onClick={() => setIsClassModalOpen(true)}
             className="mt-auto flex w-fit cursor-pointer items-center gap-2 rounded-xl bg-teal-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-teal-700"
           >
             <FiPlus size={18} />
@@ -183,6 +177,8 @@ const Classes = () => {
 
       {/* Create Class Form */}
       <ClassModal
+        isOpen={isClassModalOpen}
+        setIsOpen={setIsClassModalOpen}
         formData={formData}
         setFormData={setFormData}
         currentUser={currentUser}

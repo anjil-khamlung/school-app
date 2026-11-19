@@ -121,6 +121,7 @@ useEffect(() => {
               />
 
               <input
+                name="name"
                 type="text"
                 value={name}
                 readOnly={!isEditing}
@@ -147,6 +148,7 @@ useEffect(() => {
               />
 
               <input
+                name="email"
                 type="email"
                 value={currentUser?.email || ""}
                 disabled

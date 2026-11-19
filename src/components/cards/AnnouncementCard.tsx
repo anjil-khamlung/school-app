@@ -1,6 +1,8 @@
 import { FiBell, FiCalendar, FiEdit2, FiTrash2 } from "react-icons/fi";
 
 import type { Announcement } from "../../type/AnnouncementType";
+import { Link } from "react-router-dom";
+import { useSchoolStore } from "../../store/useSchoolStore";
 
 interface AnnouncementCardProps {
   announcement: Announcement;
@@ -15,13 +17,17 @@ const AnnouncementCard = ({
   handleEdit,
   handleDelete,
 }: AnnouncementCardProps) => {
+  const { currentUser } = useSchoolStore();
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md">
       <div className="flex items-start gap-4">
         {/* Icon */}
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
+        <Link
+          to={`/${currentUser?.role}/announcements/${announcement.id}`}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600"
+        >
           <FiBell size={20} />
-        </div>
+        </Link>
 
         {/* Content */}
         <div className="min-w-0 flex-1">
@@ -76,7 +82,7 @@ const AnnouncementCard = ({
             )}
           </div>
 
-          <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-slate-600">
+          <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-slate-600 line-clamp-2">
             {announcement.message}
           </p>
         </div>

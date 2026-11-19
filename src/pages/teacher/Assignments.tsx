@@ -75,6 +75,7 @@ const Assignments = () => {
     initialQuestions,
   ]);
   const [loading, setLoading] = useState(false);
+  const [isAssignmentModalOpen, setIsAssignmentModalOpen] = useState(false);
 
   const initial = {
     title: "",
@@ -225,11 +226,7 @@ const Assignments = () => {
     );
 
     // Open popover modal
-    const modal = document.getElementById("create-assignment-modal");
-
-    if (modal instanceof HTMLElement) {
-      modal.showPopover();
-    }
+    setIsAssignmentModalOpen(true);
   };
 
   const handleDelete = (assignmentId: string) => {
@@ -330,8 +327,12 @@ const Assignments = () => {
         {isTeacher && (
           <button
             type="button"
-            popoverTarget="create-assignment-modal"
-            popoverTargetAction="show"
+            onClick={() => {
+              setEditingAssignmentId(null);
+              setFormData(initial);
+              setQuestions([{ ...initialQuestions }]);
+              setIsAssignmentModalOpen(true);
+            }}
             className="mt-auto flex w-fit cursor-pointer items-center gap-2 rounded-xl bg-teal-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-teal-700"
           >
             <FiPlus size={18} />
@@ -342,6 +343,8 @@ const Assignments = () => {
 
       {/* Create Assignment modal */}
       <AssignmentModal
+        isAssignmentModalOpen={isAssignmentModalOpen}
+        setIsAssignmentModalOpen={setIsAssignmentModalOpen}
         formData={formData}
         setFormData={setFormData}
         editingAssignmentId={editingAssignmentId}

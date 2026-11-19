@@ -22,22 +22,22 @@ const SubmittedAssignmentClasses = () => {
   useEffect(() => {
     setLoading(true);
 
- const loadData = async () => {
-   try {
-     await getClasses();
-     await getAssignments();
+    const loadData = async () => {
+      try {
+        await getClasses();
+        await getAssignments();
 
-     if (currentUser) {
-       const data = await getSubmittedAssignmentsForTeacher(currentUser.id);
+        if (currentUser) {
+          const data = await getSubmittedAssignmentsForTeacher(currentUser.id);
 
-       setSubmissions(data);
-     }
-   } catch (error) {
-     console.error(error);
-   } finally {
-     setLoading(false);
-   }
- };
+          setSubmissions(data);
+        }
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    };
 
     loadData();
   }, [
@@ -72,10 +72,12 @@ const SubmittedAssignmentClasses = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-7xl p-2 lg:p-4">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-teal-600">
+      <div className="mb-6">
+        <p className="text-sm font-semibold text-teal-600">Teacher Portal</p>
+
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           Available Assignments
         </h1>
 

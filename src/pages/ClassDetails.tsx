@@ -1,7 +1,6 @@
 import { useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import {  useParams } from "react-router-dom";
 import {
-  FiArrowLeft,
   FiBookOpen,
   FiClock,
   FiUser,
@@ -9,11 +8,10 @@ import {
 } from "react-icons/fi";
 import { useUsers } from "../store/useUsers";
 import { useClasses } from "../store/useClasses";
+import BackLink from "../components/BackLink";
 
 const ClassDetails = () => {
   const { classId } = useParams();
-  const navigate = useNavigate();
-
   const { users, getUsers } = useUsers();
   const { classes, getClasses } = useClasses();
 
@@ -22,41 +20,29 @@ const ClassDetails = () => {
     getClasses();
   }, []);
 
-  const item = classes.find((c) => String(c.id) === classId);
+  const item = classes.find((cls) => cls.id === classId);
 
   if (!item) {
     return (
       <div className="mx-auto max-w-3xl p-8">
-        <button
-          onClick={() => navigate(-1)}
-          className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-500 hover:text-teal-600"
-        >
-          <FiArrowLeft size={16} />
-          Back to classes
-        </button>
+      <BackLink text="Back to classes" />
         <p className="mt-10 text-center text-slate-500">Class not found.</p>
       </div>
     );
   }
 
-  const teacher = users.find((u) => u.id === item.teacherId);
+  const teacher = users.find((user) => user.id === item.teacherId);
 
   // Resolve each joined student's id to a user record
   const students = (item.classesJoined ?? []).map((joined) => ({
     id: joined.studentId,
     name:
-      users.find((u) => u.id === joined.studentId)?.name ?? "Unknown student",
+      users.find((user) => user.id === joined.studentId)?.name ?? "Unknown student",
   }));
 
   return (
     <div className="mx-auto max-w-4xl p-6 xl:p-8">
-      <button
-        onClick={() => navigate(-1)}
-        className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-teal-600"
-      >
-        <FiArrowLeft size={16} />
-        Back to classes
-      </button>
+      <BackLink text="Back to classes" />
 
       {/* Header */}
       <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:p-8">
