@@ -36,7 +36,7 @@ const AnnouncementModal = ({
   const isEditing = editingAnnouncementId !== null;
 
   return (
-    <div className="modal modal-open">
+    <div className="modal modal-open  bg-black/30 backdrop-blur-xs">
       <div className="modal-box w-full max-w-xl  rounded-2xl bg-white p-6 shadow-xl">
         {/* Header */}
         <div className="mb-2 flex items-center justify-between">
@@ -48,9 +48,9 @@ const AnnouncementModal = ({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+            className="rounded-lg p-2 cursor-pointer text-slate-500  active:scale-95 hover:bg-slate-100"
           >
-            <FiX size={20} />
+            <FiX size={20} /> 
           </button>
         </div>
 
@@ -85,14 +85,14 @@ const AnnouncementModal = ({
             <button
               type="button"
               onClick={onClose}
-              className=" cursor-pointer  border  px-5 py-3 text-sm font-semibold  border-none bg-red-600 rounded-xl text-white hover:bg-red-700"
+              className="btn  bg-white rounded-xl border-slate-200 text-slate-700 transition-all duration-200  hover:scale-105 active:scale-95  hover:bg-slate-200"
             >
               Cancel
             </button>
 
             <button
               type="submit"
-              className={`flex cursor-pointer items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white ${
+              className={`btn border-none rounded-xl  text-white transition-all duration-200  hover:scale-105 active:scale-95 ${
                 isEditing
                   ? "bg-orange-500 hover:bg-orange-600"
                   : "bg-teal-600 hover:bg-teal-700"

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSchoolStore } from "../../store/useSchoolStore";
 import { FiFileText, FiPlus } from "react-icons/fi";
 import DashboardCard from "../../components/cards/DashboardCard";
@@ -24,7 +24,6 @@ const Assignments = () => {
     assignments,
     getAssignments,
     deleteAssignment,
-    submitAssignment,
     getSubmittedAssignmentsForStudent,
     getSubmissionCounts,
     getTeacherAssignmentStats,
@@ -85,6 +84,7 @@ const Assignments = () => {
     dueDate: "",
   };
   const [formData, setFormData] = useState(initial);
+  const isEditing = useRef(false);
 
   const navigate = useNavigate();
 
@@ -135,6 +135,20 @@ const Assignments = () => {
     getSubmissionCounts,
     getTeacherAssignmentStats,
   ]);
+
+  useEffect(() => {
+    const loadSubmittedAssignments = async () => {
+      const submissions = await getSubmittedAssignmentsForStudent(
+        currentUser.id,
+      );
+
+      setSubmittedAssignmentIds(
+        submissions.map((submission) => submission.assignmentId),
+      );
+    };
+
+    loadSubmittedAssignments();
+  }, [currentUser.id]);
 
   //Students class joined assignments
   const studentAssignments = assignments.filter((assignment) =>
@@ -189,12 +203,26 @@ const Assignments = () => {
 
   //Edit assignment
   const handleEdit = async (assignmentId: string) => {
+    // Prevent multiple edit clicks
+    if (isEditing.current) return;
+
+    isEditing.current = true;
+
     const hasSubmissions = await checkAssignmentSubmissions(assignmentId);
 
-    if (hasSubmissions === null) return;
+    if (hasSubmissions === null) {
+      isEditing.current = false;
+      return;
+    }
 
     if (hasSubmissions) {
-      toast.error("Cannot edit because students have submitted assignments.");
+      toast.error("Cannot edit because students have submitted assignments.", {
+        autoClose: 3000,
+        onClose: () => {
+          isEditing.current = false;
+        },
+      });
+
       return;
     }
 
@@ -202,7 +230,10 @@ const Assignments = () => {
       (item) => item.id === assignmentId,
     );
 
-    if (!selectedAssignment) return;
+    if (!selectedAssignment) {
+      isEditing.current = false;
+      return;
+    }
 
     setEditingAssignmentId(assignmentId);
 
@@ -225,16 +256,15 @@ const Assignments = () => {
       })),
     );
 
-    // Open popover modal
+    // Open modal
     setIsAssignmentModalOpen(true);
+
+    isEditing.current = false;
   };
 
-  const handleDelete = (assignmentId: string) => {
-    setSelectedAssignmentId(assignmentId);
-  };
 
   //delete assignment
-  const confirmDelete = async () => {
+  const handleconfirmDelete = async () => {
     if (selectedAssignmentId === null || !currentUser) return;
 
     const success = await deleteAssignment(
@@ -248,43 +278,7 @@ const Assignments = () => {
     }
 
     setSelectedAssignmentId(null);
-    loadData();
-
     toast.success("Assignment deleted successfully");
-  };
-
-  // submit assignment
-  const handleSubmit = async (
-    assignmentId: string,
-    answers: Record<string, string>,
-  ) => {
-    if (!currentUser) return false;
-
-    const assignment = assignments.find(
-      (assignment) => assignment.id === assignmentId,
-    );
-
-    if (!assignment) return false;
-
-    const success = await submitAssignment(
-      assignmentId,
-      currentUser.id,
-      answers,
-    );
-
-    if (success) {
-      toast.success("Assignment submitted successfully");
-    } else {
-      toast.error("Failed to submit assignment");
-    }
-
-    setSubmittedAssignmentIds(
-      (await getSubmittedAssignmentsForStudent(currentUser.id)).map(
-        (submission) => submission.assignmentId,
-      ),
-    );
-
-    return success;
   };
 
   //Total assignments submitted by a student
@@ -298,168 +292,171 @@ const Assignments = () => {
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl p-2 lg:p-4">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold text-teal-600">
-            {isAdmin
-              ? "Administration"
-              : isTeacher
-                ? "Teacher Portal"
-                : "Student Portal"}
-          </p>
+    <>
+      <div className="mx-auto w-full max-w-7xl p-2 lg:p-4">
+        {/* Header */}
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold text-teal-600">
+              {isAdmin
+                ? "Administration"
+                : isTeacher
+                  ? "Teacher Portal"
+                  : "Student Portal"}
+            </p>
 
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            {isStudent ? "My Assignments" : "Assignments"}
-          </h1>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              {isStudent ? "My Assignments" : "Assignments"}
+            </h1>
 
-          <p className="mt-2 text-sm text-slate-500">
-            {isAdmin
-              ? "View all assignments in the school."
-              : isTeacher
-                ? "Create and manage assignments for your classes."
-                : "View and submit your assigned coursework."}
-          </p>
+            <p className="mt-2 text-sm text-slate-500">
+              {isAdmin
+                ? "View all assignments in the school."
+                : isTeacher
+                  ? "Create and manage assignments for your classes."
+                  : "View and submit your assigned coursework."}
+            </p>
+          </div>
+
+          {/* Teacher Create button*/}
+          {isTeacher && (
+            <button
+              type="button"
+              onClick={() => setIsAssignmentModalOpen(true)}
+              className="btn rounded-xl border-none bg-teal-600 text-white transition-all duration-200 hover:scale-105 active:scale-95 hover:bg-teal-700 "
+            >
+              <FiPlus size={18} />
+              Create
+            </button>
+          )}
         </div>
 
-        {/* Teacher Create /Cancel Button */}
-        {isTeacher && (
-          <button
-            type="button"
-            onClick={() => {
-              setEditingAssignmentId(null);
-              setFormData(initial);
-              setQuestions([{ ...initialQuestions }]);
-              setIsAssignmentModalOpen(true);
-            }}
-            className="mt-auto flex w-fit cursor-pointer items-center gap-2 rounded-xl bg-teal-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-teal-700"
-          >
-            <FiPlus size={18} />
-            Create
-          </button>
+        {/* Create Assignment modal */}
+        <AssignmentModal
+          isAssignmentModalOpen={isAssignmentModalOpen}
+          setIsAssignmentModalOpen={setIsAssignmentModalOpen}
+          formData={formData}
+          setFormData={setFormData}
+          editingAssignmentId={editingAssignmentId}
+          currentUser={currentUser}
+          setEditingAssignmentId={setEditingAssignmentId}
+          loadData={loadData}
+          initial={initial}
+          setSearch={setSearch}
+          questions={questions}
+          setQuestions={setQuestions}
+          initialQuestions={initialQuestions}
+        />
+
+        {/* Statistics */}
+        <div className="mt-8 grid gap-4 sm:grid-cols-2">
+          <DashboardCard
+            title="Total Assignments"
+            icon={FiFileText}
+            iconStyle="bg-teal-50 text-teal-600"
+            textStyle="text-teal-600 hover:text-teal-700"
+            value={
+              isTeacher
+                ? stats.teacherAssignments.length
+                : isStudent
+                  ? studentAssignments.length
+                  : assignments.length
+            }
+          />
+
+          <DashboardCard
+            title={
+              isStudent || isTeacher ? "Submitted Assignments" : "Available"
+            }
+            icon={FiFileText}
+            iconStyle="bg-teal-50 text-teal-600"
+            textStyle="text-teal-600 hover:text-teal-700"
+            value={
+              isStudent
+                ? submittedCount
+                : isTeacher
+                  ? stats.totalSubmissions
+                  : assignments.length
+            }
+            buttonText={isTeacher ? "See assignments" : ""}
+            onClick={() => navigate("/teacher/submittedAssignments")}
+          />
+        </div>
+
+        {/* Search */}
+        <SearchInput
+          value={search}
+          placeholder="Search assignments ..."
+          onChange={(e) => setSearch(e.target.value)}
+        />
+
+        {/* Assignment Count */}
+        <div className="mt-6 flex items-center gap-2 text-sm text-slate-500">
+          <FiFileText size={17} />
+
+          <span>
+            {filteredAssignments.length}{" "}
+            {filteredAssignments.length === 1 ? "Assignment" : "Assignments"}
+          </span>
+        </div>
+
+        {/* Assignment Card */}
+        {filteredAssignments.length > 0 ? (
+          <div className="mt-4 grid gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+            {filteredAssignments.map((assignment) => {
+              const submission = submittedAssignments.find(
+                (item) => item.assignmentId === assignment.id,
+              );
+
+              return (
+                <AssignmentCard
+                  key={assignment.id}
+                  assignment={assignment}
+                  classes={classes}
+                  isSubmitted={submittedAssignmentIds.includes(assignment.id)}
+                  submittedCount={submissionCounts[assignment.id] || 0}
+                  handleDelete={(assignmentId) =>
+                    setSelectedAssignmentId(assignmentId)
+                  }
+                  handleEdit={handleEdit}
+                  user={currentUser}
+                  result={submission?.result}
+                  obtainedMarks={submission?.obtainedMarks}
+                />
+              );
+            })}
+          </div>
+        ) : (
+          <div className="mt-6 rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+              <FiFileText size={24} />
+            </div>
+
+            <h2 className="mt-4 font-bold text-slate-900">
+              No assignments found
+            </h2>
+
+            <p className="mt-1 text-sm text-slate-500">
+              {isTeacher
+                ? "Create an assignment to get started."
+                : "Try searching with a different keyword."}
+            </p>
+          </div>
         )}
       </div>
 
-      {/* Create Assignment modal */}
-      <AssignmentModal
-        isAssignmentModalOpen={isAssignmentModalOpen}
-        setIsAssignmentModalOpen={setIsAssignmentModalOpen}
-        formData={formData}
-        setFormData={setFormData}
-        editingAssignmentId={editingAssignmentId}
-        currentUser={currentUser}
-        setEditingAssignmentId={setEditingAssignmentId}
-        loadData={loadData}
-        initial={initial}
-        setSearch={setSearch}
-        questions={questions}
-        setQuestions={setQuestions}
-        initialQuestions={initialQuestions}
-      />
-
-      {/* Statistics */}
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        <DashboardCard
-          title="Total Assignments"
-          icon={FiFileText}
-          iconStyle="bg-teal-50 text-teal-600"
-          textStyle="text-teal-600 hover:text-teal-700"
-          value={
-            isTeacher
-              ? stats.teacherAssignments.length
-              : isStudent
-                ? studentAssignments.length
-                : assignments.length
-          }
+      {/* Delete confirmation modal */}
+      {selectedAssignmentId && (
+        <ConfirmModal
+          title="Delete assignment?"
+          message="Are you sure you want to delete this assignment? This action cannot be undone."
+          onCancel={() => {
+            setSelectedAssignmentId(null);
+          }}
+          onConfirm={handleconfirmDelete}
         />
-
-        <DashboardCard
-          title={isStudent || isTeacher ? "Submitted Assignments" : "Available"}
-          icon={FiFileText}
-          iconStyle="bg-teal-50 text-teal-600"
-          textStyle="text-teal-600 hover:text-teal-700"
-          value={
-            isStudent
-              ? submittedCount
-              : isTeacher
-                ? stats.totalSubmissions
-                : assignments.length
-          }
-          buttonText={isTeacher ? "See assignments" : ""}
-          onClick={() => navigate("/teacher/submittedAssignments")}
-        />
-      </div>
-
-      {/* Search */}
-      <SearchInput
-        value={search}
-        placeholder="Search assignments ..."
-        onChange={(e) => setSearch(e.target.value)}
-      />
-
-      {/* Assignment Count */}
-      <div className="mt-6 flex items-center gap-2 text-sm text-slate-500">
-        <FiFileText size={17} />
-
-        <span>
-          {filteredAssignments.length}{" "}
-          {filteredAssignments.length === 1 ? "Assignment" : "Assignments"}
-        </span>
-      </div>
-
-      {/* Assignment Card */}
-      {filteredAssignments.length > 0 ? (
-        <div className="mt-4 grid gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-          {filteredAssignments.map((assignment) => {
-            const submission = submittedAssignments.find(
-              (item) => item.assignmentId === assignment.id,
-            );
-
-            return (
-              <AssignmentCard
-                key={assignment.id}
-                assignment={assignment}
-                classes={classes}
-                isSubmitted={submittedAssignmentIds.includes(assignment.id)}
-                submittedCount={submissionCounts[assignment.id] || 0}
-                handleSubmit={handleSubmit}
-                handleDelete={handleDelete}
-                handleEdit={handleEdit}
-                user={currentUser}
-                result={submission?.result}
-                obtainedMarks={submission?.obtainedMarks}
-              />
-            );
-          })}
-        </div>
-      ) : (
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-            <FiFileText size={24} />
-          </div>
-
-          <h2 className="mt-4 font-bold text-slate-900">
-            No assignments found
-          </h2>
-
-          <p className="mt-1 text-sm text-slate-500">
-            {isTeacher
-              ? "Create an assignment to get started."
-              : "Try searching with a different keyword."}
-          </p>
-        </div>
       )}
-
-      <ConfirmModal
-        title="Delete assignment?"
-        message="Are you sure you want to delete this assignment? This action cannot be undone."
-        onCancel={() => {
-          setSelectedAssignmentId(null);
-        }}
-        onConfirm={confirmDelete}
-      />
-    </div>
+    </>
   );
 };
 

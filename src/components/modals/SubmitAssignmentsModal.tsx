@@ -8,6 +8,9 @@ import type {
 } from "../../type/AssignmentType";
 
 interface SubmitAssignmentModalProps {
+  answers?: Record<string, string>;
+  setAnswers?: React.Dispatch<React.SetStateAction<Record<string, string>>>;
+
   submission?: SubmittedAssignment;
   onCancel: () => void;
   onSubmit?: (answers: Record<string, string>) => Promise<boolean> | void;
@@ -22,6 +25,8 @@ interface SubmitAssignmentModalProps {
 }
 
 const SubmitAssignmentModal = ({
+  answers,
+  setAnswers,
   submission,
   onCancel,
   onSubmit,
@@ -32,7 +37,6 @@ const SubmitAssignmentModal = ({
   assignmentAnswers,
   isLoading,
 }: SubmitAssignmentModalProps) => {
-  const [answers, setAnswers] = useState<Record<string, string>>({});
 
   const [questionMarks, setQuestionMarks] = useState<
     Record<string, number | string>
@@ -174,9 +178,9 @@ const SubmitAssignmentModal = ({
                     </label>
 
                     <textarea
-                      value={answers[item.id ?? ""] ?? ""}
+                      value={answers?.[item.id ?? ""] ?? ""}
                       onChange={(e) =>
-                        setAnswers((prev) => ({
+                        setAnswers && setAnswers((prev) => ({
                           ...prev,
                           [item.id ?? ""]: e.target.value,
                         }))
@@ -195,8 +199,10 @@ const SubmitAssignmentModal = ({
           <div className="mt-6 max-h-[60vh] space-y-4 overflow-y-auto">
             {assignmentQuestions
               ?.slice()
+              //sorting in ascending order of question number
               .sort((a, b) => (a.questionNumber ?? 0) - (b.questionNumber ?? 0))
               .map((item) => {
+                // Find the student's answer that matches the current question ID
                 const answer = assignmentAnswers?.find(
                   (itemAnswer) => itemAnswer.questionId === item.id,
                 );
@@ -303,7 +309,7 @@ const SubmitAssignmentModal = ({
                   //Does this question have no answer or only spaces?
                   //Is there at least one question with no answer?
                   const hasEmptyAnswer = assignmentQuestions?.some(
-                    (q) => !answers[q.id ?? ""]?.trim(),
+                    (q) => !answers || !answers[q.id ?? ""]?.trim(),
                   );
 
                   if (hasEmptyAnswer) {
@@ -311,7 +317,7 @@ const SubmitAssignmentModal = ({
                     return;
                   }
 
-                  onSubmit?.(answers);
+                  onSubmit?.(answers? answers : {});
                 }}
                 className="cursor-pointer rounded-xl bg-teal-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
               >

@@ -6,16 +6,16 @@ import { useSchoolStore } from "../../store/useSchoolStore";
 
 interface AnnouncementCardProps {
   announcement: Announcement;
-    isAdmin: boolean;
-    handleEdit:(AnnouncementId:string)=>void
-  handleDelete: (announcementId: string) => void;
+  isAdmin: boolean;
+  handleEdit: (AnnouncementId: string) => void;
+  handleDeleteClick: (announcementId: string) => void;
 }
 
 const AnnouncementCard = ({
   announcement,
-    isAdmin,
+  isAdmin,
   handleEdit,
-  handleDelete,
+  handleDeleteClick,
 }: AnnouncementCardProps) => {
   const { currentUser } = useSchoolStore();
   return (
@@ -61,21 +61,19 @@ const AnnouncementCard = ({
                 <button
                   type="button"
                   onClick={() => handleEdit(announcement.id)}
-                  className="flex w-fit cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-orange-500 transition hover:bg-orange-50"
+                  className="btn min-w-0 flex-1  rounded-xl border-none bg-orange-50 text-orange-600 transition-all duration-200  hover:scale-105 active:scale-95 hover:bg-orange-200"
                 >
-                  <FiEdit2 size={14} />
+                  <FiEdit2 size={14} className="shrink-0" />
                   Edit
                 </button>
 
                 {/* Delete */}
                 <button
                   type="button"
-                  popoverTarget="delete-modal"
-                  popoverTargetAction="show"
-                  onClick={() => handleDelete(announcement.id)}
-                  className="flex w-fit cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-red-500 transition hover:bg-red-50"
+                  onClick={() => handleDeleteClick(announcement.id)}
+                  className="btn min-w-0 flex-1 gap-2 rounded-xl border-none bg-red-50 text-red-600 transition-all duration-200  hover:scale-105 active:scale-95  hover:bg-red-200"
                 >
-                  <FiTrash2 size={14} />
+                  <FiTrash2 size={14} className="shrink-0" />
                   Delete
                 </button>
               </div>

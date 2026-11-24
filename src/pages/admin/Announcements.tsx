@@ -1,4 +1,4 @@
-import { FiBell, FiPlus, FiX } from "react-icons/fi";
+import { FiBell, FiPlus } from "react-icons/fi";
 import ConfirmModal from "../../components/modals/ConfirmModal";
 import { useSchoolStore } from "../../store/useSchoolStore";
 import { useEffect, useRef, useState } from "react";
@@ -23,7 +23,7 @@ const Announcements = () => {
     deleteAnnouncement,
   } = useAnnouncements();
 
-  const [showForm, setShowForm] = useState(false);
+  const [isAnnouncementModalOpen, setIsAnnouncementModalOpen] = useState(false);
   const [selectedAnnouncementId, setSelectedAnnouncementId] = useState<
     string | null
   >(null);
@@ -44,6 +44,13 @@ const Announcements = () => {
 
   const [formData, setFormData] = useState(initial);
 
+const  closeModal = () => {
+    setIsAnnouncementModalOpen(false);
+    setEditingAnnouncementId(null);
+    setFormData(initial);
+    setErrors({});
+  }
+
   //fetch announcements
   useEffect(() => {
     setLoading(true);
@@ -59,45 +66,38 @@ const Announcements = () => {
     loadData();
   }, [getAnnouncements]);
 
-  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
+const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+  e.preventDefault();
 
-    // Validation
-    const validationErrors = validateAnnouncement(formData);
-    setErrors(validationErrors);
+  // Validation
+  const validationErrors = validateAnnouncement(formData);
+  setErrors(validationErrors);
 
-    if (Object.keys(validationErrors).length > 0) {
-      return;
-    }
+  if (Object.keys(validationErrors).length > 0) return;
 
-    // Prevent rapid clicks
-    if (isSubmitting.current) return;
+  // Prevent rapid clicks
+  if (isSubmitting.current) return;
 
-    isSubmitting.current = true;
-    setIsLoading(true);
+  isSubmitting.current = true;
+  setIsLoading(true);
 
-    try {
+  try {
+    let success: boolean;
+
+    if (editingAnnouncementId !== null) {
       // EDIT
-      if (editingAnnouncementId !== null) {
-        const success = await updateAnnouncement(editingAnnouncementId, {
-          title: formData.title,
-          message: formData.message,
-        });
+      success = await updateAnnouncement(editingAnnouncementId, {
+        title: formData.title,
+        message: formData.message,
+      });
 
-        if (!success) {
-          toast.error("Failed to update announcement");
-          return;
-        }
-
-        toast.success("Announcement updated successfully");
-
-        setFormData(initial);
-        setEditingAnnouncementId(null);
-        setShowForm(false);
-
+      if (!success) {
+        toast.error("Failed to update announcement");
         return;
       }
 
+      toast.success("Announcement updated successfully");
+    } else {
       // CREATE
       const newAnnouncement: CreateAnnouncement = {
         title: formData.title,
@@ -106,25 +106,26 @@ const Announcements = () => {
         date: new Date(),
       };
 
-      const success = await addAnnouncement(newAnnouncement);
+      success = await addAnnouncement(newAnnouncement);
 
       if (!success) {
         toast.error("Failed to add announcement");
         return;
       }
 
-      setFormData(initial);
-      setShowForm(false);
-
       toast.success("Announcement created successfully");
-    } catch (error) {
-      console.error(error);
-      toast.error("Something went wrong");
-    } finally {
-      isSubmitting.current = false;
-      setIsLoading(false);
     }
-  };
+
+    // Common reset after successful create or edit
+    closeModal();
+  } catch (error) {
+    console.error(error);
+    toast.error("Something went wrong");
+  } finally {
+    isSubmitting.current = false;
+    setIsLoading(false);
+  }
+};
 
   // edit announcement
   const handleEdit = (announcementId: string) => {
@@ -141,7 +142,7 @@ const Announcements = () => {
       message: announcement.message,
     });
 
-    setShowForm(true);
+    setIsAnnouncementModalOpen(true);
   };
 
   // delete announcement
@@ -161,16 +162,16 @@ const Announcements = () => {
 
   //Form toggle
   const handleFormToggle = () => {
-    if (showForm) {
+    if (isAnnouncementModalOpen) {
       // Cancel
       setFormData(initial);
       setEditingAnnouncementId(null);
-      setShowForm(false);
+      setIsAnnouncementModalOpen(false);
     } else {
       // Open create form
       setFormData(initial);
       setEditingAnnouncementId(null);
-      setShowForm(true);
+      setIsAnnouncementModalOpen(true);
     }
   };
 
@@ -180,110 +181,102 @@ const Announcements = () => {
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl p-2 lg:p-4">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold text-teal-600">
-            {isAdmin ? "Administration" : "School Updates"}
-          </p>
+    <>
+      <div className="mx-auto w-full max-w-7xl p-2 lg:p-4">
+        {/* Header */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold text-teal-600">
+              {isAdmin ? "Administration" : "School Updates"}
+            </p>
 
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Announcements
-          </h1>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              Announcements
+            </h1>
 
-          <p className="mt-2 text-sm text-slate-500">
-            {isAdmin
-              ? "Create and manage school announcements."
-              : "View the latest school announcements."}
-          </p>
-        </div>
-
-        {/* Admin only */}
-        {isAdmin && (
-          <button
-            type="button"
-            onClick={handleFormToggle}
-            className={`flex cursor-pointer items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition ${
-              showForm
-                ? "bg-red-500 hover:bg-red-600"
-                : "bg-teal-600 hover:bg-teal-700"
-            }`}
-          >
-            {showForm ? (
-              <>
-                <FiX size={18} />
-                Cancel
-              </>
-            ) : (
-              <>
-                <FiPlus size={18} />
-                New Announcement
-              </>
-            )}
-          </button>
-        )}
-      </div>
-
-      {/* Create Form - Admin only */}
-      {isAdmin && (
-        <AnnouncementModal
-          isLoading={isLoading}
-          isOpen={showForm}
-          onClose={() => {
-            setShowForm(false);
-            setEditingAnnouncementId(null);
-          }}
-          formData={formData}
-          setFormData={setFormData}
-          errors={errors}
-          handleSubmit={handleSubmit}
-          editingAnnouncementId={editingAnnouncementId}
-        />
-      )}
-
-      {/* Announcements */}
-      <div className="mt-8 space-y-4">
-        {announcements.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-              <FiBell size={24} />
-            </div>
-
-            <h2 className="mt-4 font-bold text-slate-900">No announcements</h2>
-
-            <p className="mt-1 text-sm text-slate-500">
-              There are no announcements available yet.
+            <p className="mt-2 text-sm text-slate-500">
+              {isAdmin
+                ? "Create and manage school announcements."
+                : "View the latest school announcements."}
             </p>
           </div>
-        ) : (
-          announcements
-            .filter((announcement) => announcement.id !== editingAnnouncementId)
-            .map((announcement) => (
-              <AnnouncementCard
-                key={announcement.id}
-                announcement={announcement}
-                isAdmin={isAdmin}
-                handleEdit={handleEdit}
-                handleDelete={(announcementId) => {
-                  setSelectedAnnouncementId(announcementId);
-                }}
-              />
-            ))
+
+          {/* Admin only */}
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={handleFormToggle}
+              className="btn rounded-xl border-none bg-teal-600 text-sm text-white transition-all duration-200  hover:scale-105 active:scale-95 hover:bg-teal-700"
+            >
+              <FiPlus size={18} />
+              Create
+            </button>
+          )}
+        </div>
+
+        {/* Create Form - Admin only */}
+        {isAdmin && (
+          <AnnouncementModal
+            isLoading={isLoading}
+            isOpen={isAnnouncementModalOpen}
+            onClose={closeModal}
+            formData={formData}
+            setFormData={setFormData}
+            errors={errors}
+            handleSubmit={handleSubmit}
+            editingAnnouncementId={editingAnnouncementId}
+          />
         )}
+
+        {/* Announcements */}
+        <div className="mt-8 space-y-4">
+          {announcements.length === 0 ? (
+            <div className="rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                <FiBell size={24} />
+              </div>
+
+              <h2 className="mt-4 font-bold text-slate-900">
+                No announcements
+              </h2>
+
+              <p className="mt-1 text-sm text-slate-500">
+                There are no announcements available yet.
+              </p>
+            </div>
+          ) : (
+            announcements
+              .filter(
+                (announcement) => announcement.id !== editingAnnouncementId,
+              )
+              .map((announcement) => (
+                <AnnouncementCard
+                  key={announcement.id}
+                  announcement={announcement}
+                  isAdmin={isAdmin}
+                  handleEdit={handleEdit}
+                  handleDeleteClick={(announcementId) => {
+                    setSelectedAnnouncementId(announcementId);
+                  }}
+                />
+              ))
+          )}
+        </div>
       </div>
 
       {/* confirm delete  */}
-      <ConfirmModal
-        title="Delete announcement?"
-        message="Are you sure you want to delete this announcement? This action cannot be undone."
-        onCancel={() => {
-          setSelectedAnnouncementId(null);
-        }}
-        onConfirm={confirmDelete}
-      />
-    </div>
+      {selectedAnnouncementId && (
+        <ConfirmModal
+          title="Delete announcement?"
+          message="Are you sure you want to delete this announcement? This action cannot be undone."
+          onCancel={() => {
+            setSelectedAnnouncementId(null);
+          }}
+          onConfirm={confirmDelete}
+        />
+      )}
+    </>
   );
-};;
+};
 
 export default Announcements;

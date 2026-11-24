@@ -98,7 +98,7 @@ const ClassDetails = () => {
 
       {/* Students */}
       <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:p-8">
-        <h2 className="text-lg font-bold text-slate-900">Students</h2>
+        <h2 className="text-lg font-bold text-slate-900">Enrolled Students</h2>
 
         {students.length === 0 ? (
           <p className="mt-4 text-sm text-slate-500">

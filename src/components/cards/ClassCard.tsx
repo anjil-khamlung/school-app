@@ -41,13 +41,13 @@ const ClassCard = ({
 
 
   return (
-    <div className="group rounded-2xl border border-slate-200 bg-white p-6 xl:p-8 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-xl">
+    <div className="group rounded-2xl border  border-slate-200 bg-white p-5 xl:p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-xl">
       {/* Top */}
       <div className="flex items-start justify-between">
         <button
           onClick={() => navigate(`/${user.role}/classes/${item.id}`)}
           aria-label="Open class details"
-          className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-xl bg-teal-50 text-teal-600 transition group-hover:bg-teal-600 group-hover:text-white hover:scale-105"
+          className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-xl bg-teal-50 text-teal-600 transition-all active:scale-95 group-hover:bg-teal-600 group-hover:text-white hover:scale-105"
         >
           <FiBookOpen size={23} />
         </button>
@@ -84,17 +84,16 @@ const ClassCard = ({
         <div className="mt-5 flex flex-col gap-2 sm:flex-row">
           <button
             onClick={() => handleEdit(item.id)}
-            className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-orange-50 px-4 py-3 text-sm font-semibold text-orange-600 transition hover:bg-orange-200"
+            className="btn min-w-0 flex-1  rounded-xl border-none bg-orange-50 text-orange-600 transition-all duration-200 hover:scale-105 active:scale-95 hover:bg-orange-200"
           >
             <FiEdit2 size={16} />
             Edit
           </button>
 
           <button
-            popoverTarget="delete-modal"
-            popoverTargetAction="show"
+            type="button"
             onClick={() => handleDelete(item.id)}
-            className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-200"
+            className="btn min-w-0 flex-1 border-none rounded-xl bg-red-50  text-red-600 transition-all duration-200 hover:scale-105 active:scale-95 hover:bg-red-200 "
           >
             <FiTrash2 size={16} />
             Delete

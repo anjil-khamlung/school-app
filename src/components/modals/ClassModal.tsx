@@ -50,6 +50,14 @@ const ClassModal = ({
   const [isLoading, setIsLoading] = useState(false);
   const isSubmitting = useRef(false);
 
+  const closeModal = () => {
+    setIsOpen(false);
+    setEditingClassId(null);
+    setFormData(initial);
+    setSearch("");
+    setErrors({});
+  };
+
   //fetch classes and subjects
   useEffect(() => {
     const loadOptions = async () => {
@@ -144,10 +152,7 @@ const ClassModal = ({
       }
 
       // Reset after successful create or edit
-      setEditingClassId(null);
-      setFormData(initial);
-      setSearch("");
-      setIsOpen(false);
+      closeModal();
     } catch (error) {
       console.error(error);
       toast.error("Something went wrong");
@@ -162,8 +167,16 @@ const ClassModal = ({
     <>
       {/* Modal */}
       {isOpen && (
-        <div className="modal modal-open">
-          <div className="modal-box  max-w-2xl overflow-visible bg-white">
+        <div
+          className="modal modal-open bg-black/30 backdrop-blur-xs"
+          onClick={() => {
+            closeModal();
+          }}
+        >
+          <div
+            className="modal-box max-w-2xl overflow-visible bg-white"
+            onClick={(e) => e.stopPropagation()}
+          >
             <h3 className="text-xl font-bold text-slate-900">
               {editingClassId !== null ? "Edit Class" : "Create New Class"}
             </h3>
@@ -216,44 +229,28 @@ const ClassModal = ({
               <div className="modal-action">
                 <button
                   type="button"
-                  onClick={() => {
-                    setIsOpen(false);
-                    setEditingClassId(null);
-                    setFormData(initial);
-                    setSearch("");
-                    setErrors({});
-                  }}
-                  className="btn border-none bg-red-600 rounded-xl text-white hover:bg-red-700"
+                  onClick={closeModal}
+                  className="btn  bg-white rounded-xl border-slate-200 text-slate-700 transition-all duration-200  active:scale-95 hover:scale-105  hover:bg-slate-200"
                 >
                   Cancel
                 </button>
 
                 <button
                   type="submit"
-                  className="btn border-none bg-teal-600 rounded-xl text-white hover:bg-teal-700"
+                  disabled={isLoading}
+                  className="btn rounded-xl border-none bg-teal-600 text-white transition-all duration-200  hover:scale-105 active:scale-95 hover:bg-teal-700"
                 >
                   {isLoading ? (
-                    <span className="loading loading-spinner  loading-sm "></span>
+                    <span className="loading loading-spinner loading-sm"></span>
                   ) : (
                     <FiPlus size={17} />
                   )}
+
                   {editingClassId !== null ? "Save Changes" : "Create"}
                 </button>
               </div>
             </form>
           </div>
-
-          {/* Backdrop close */}
-          <div
-            className="modal-backdrop"
-            onClick={() => {
-              setIsOpen(false);
-              setEditingClassId(null);
-              setFormData(initial);
-              setSearch("");
-              setErrors({});
-            }}
-          />
         </div>
       )}
     </>

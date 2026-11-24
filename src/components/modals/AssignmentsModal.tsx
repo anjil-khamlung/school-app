@@ -68,6 +68,15 @@ const AssignmentModal = ({
 
   const isSubmitting = useRef(false);
 
+  const closeModal = () => {
+    setIsAssignmentModalOpen(false);
+    setEditingAssignmentId(null);
+    setFormData(initial);
+    setSearch("");
+    setQuestions([initialQuestions]);
+    setErrors({});
+  }
+
   // fetch classes and subjects
   useEffect(() => {
     const loadOptions = async () => {
@@ -260,11 +269,7 @@ const AssignmentModal = ({
       loadData();
 
       // Common cleanup
-      setEditingAssignmentId(null);
-      setFormData(initial);
-      setQuestions([{ question: "", marks: 25 }]);
-      setSearch("");
-      setIsAssignmentModalOpen(false);
+     closeModal();
     } catch (error) {
       console.error(error);
       toast.error("Something went wrong");
@@ -276,8 +281,14 @@ const AssignmentModal = ({
 
   return (
     isAssignmentModalOpen && (
-      <div className="modal modal-open">
-        <div className="modal-box max-h-[98vh] max-w-2xl overflow-y-auto bg-white">
+      <div
+        className="modal modal-open bg-black/30 backdrop-blur-xs"
+        onClick={closeModal}
+      >
+        <div
+          className="modal-box max-h-[98vh] max-w-2xl overflow-y-auto bg-white"
+          onClick={(e) => e.stopPropagation()}
+        >
           <h3 className="text-xl font-bold text-slate-900">
             {editingAssignmentId !== null
               ? "Edit Assignment"
@@ -369,7 +380,7 @@ const AssignmentModal = ({
                 <button
                   type="button"
                   onClick={addQuestion}
-                  className="btn btn-sm rounded-xl border-none bg-teal-600 text-white hover:bg-teal-700"
+                  className="btn btn-sm rounded-xl border-none bg-teal-600 text-white transition-all duration-200  hover:scale-105 active:scale-95 hover:bg-teal-700"
                 >
                   <FiPlus size={16} />
                   Add Question
@@ -391,7 +402,7 @@ const AssignmentModal = ({
                         <button
                           type="button"
                           onClick={() => removeQuestion(index)}
-                          className="rounded-lg p-2 text-red-500 hover:bg-red-50"
+                          className="rounded-lg p-2 text-red-500 hover:bg-red-50 cursor-pointer active:scale-95"
                         >
                           <FiTrash2 size={17} />
                         </button>
@@ -445,27 +456,15 @@ const AssignmentModal = ({
             <div className="modal-action">
               <button
                 type="button"
-                onClick={() => {
-                  setIsAssignmentModalOpen(false);
-                  setEditingAssignmentId(null);
-                  setFormData(initial);
-                  setSearch("");
-                  setErrors({});
-                  setQuestions([
-                    {
-                      question: "",
-                      marks: 25,
-                    },
-                  ]);
-                }}
-                className="btn border-none bg-red-600 rounded-xl text-white hover:bg-red-700"
+                onClick={closeModal}
+                className="btn  bg-white rounded-xl border-slate-200 text-slate-700 transition-all duration-200  hover:scale-105 active:scale-95 hover:bg-slate-200"
               >
                 Cancel
               </button>
 
               <button
                 type="submit"
-                className="btn border-none bg-teal-600 rounded-xl text-white hover:bg-teal-700"
+                className="btn rounded-xl border-none bg-teal-600 text-white transition-all duration-200 hover:scale-105 hover:bg-teal-700 active:scale-95"
               >
                 {isLoading ? (
                   <span className="loading loading-spinner  loading-sm "></span>
@@ -478,18 +477,6 @@ const AssignmentModal = ({
             </div>
           </form>
         </div>
-
-        {/* Backdrop close */}
-        <div
-          className="modal-backdrop"
-          onClick={() => {
-            setIsAssignmentModalOpen(false);
-            setEditingAssignmentId(null);
-            setFormData(initial);
-            setSearch("");
-            setErrors({});
-          }}
-        />
       </div>
     )
   );

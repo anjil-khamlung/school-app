@@ -9,28 +9,20 @@ import {
 } from "react-icons/fi";
 import type { User } from "../../type/type";
 import type { Assignment, Result } from "../../type/AssignmentType";
-import { useRef, useState } from "react";
-import SubmitAssignmentModal from "../modals/SubmitAssignmentsModal";
 import type { Class } from "../../type/classType";
 import ResultModal from "../modals/ResultModal";
-import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 
 interface AssignmentCardProps {
   assignment: Assignment;
   classes: Class[];
   isSubmitted: boolean;
-  handleSubmit: (
-    assignmentId: string,
-    answers: Record<string, string>,
-  ) => Promise<boolean>;
   submittedCount: number;
   handleDelete: (assignmentId: string) => void;
   handleEdit: (assignmentId: string) => void;
   user: User;
   result: Result | undefined;
   obtainedMarks: number | null | undefined;
-
 }
 
 const AssignmentCard = ({
@@ -40,35 +32,27 @@ const AssignmentCard = ({
   submittedCount,
   handleDelete,
   handleEdit,
-  handleSubmit,
   user,
   result,
   obtainedMarks,
-
 }: AssignmentCardProps) => {
-  const [showSubmitForm, setShowSubmitForm] = useState(false);
-  const [selectedAssignmentId, setSelectedAssignmentId] = useState<
-    string | null
-    >(null);
-  const isSubmitting = useRef(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const navigate=useNavigate()
+  const navigate = useNavigate();
   const isTeacher = user?.role === "teacher";
   const isStudent = user?.role === "student";
 
   const today = new Date();
   const dueDate = new Date(assignment.dueDate);
-  
+
   //check if submission date is over
   const isPastDueDate = today > dueDate;
 
-  const selectedClass = classes.find((item) => item.id === assignment.classSubjectId);
-
- 
+  const selectedClass = classes.find(
+    (item) => item.id === assignment.classSubjectId,
+  );
 
   return (
     <>
-      <div className="group rounded-2xl border border-slate-200 bg-white p-6 xl:p-8 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-xl">
+      <div className="group rounded-2xl border border-slate-200 bg-white p-5 xl:p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-xl">
         {/* Top */}
         <div className="flex items-start justify-between gap-3">
           <button
@@ -77,7 +61,7 @@ const AssignmentCard = ({
               navigate(`/${user.role}/assignments/${assignment.id}`)
             }
             aria-label="Open assignment details"
-            className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-xl bg-teal-50 text-teal-600 transition hover:scale-105 group-hover:bg-teal-600 group-hover:text-white"
+            className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-xl bg-teal-50 text-teal-600 transition-all duration-200 active:scale-95 hover:scale-105 group-hover:bg-teal-600 group-hover:text-white"
           >
             <FiFileText size={23} />
           </button>
@@ -142,20 +126,18 @@ const AssignmentCard = ({
             <button
               type="button"
               onClick={() => handleEdit(assignment.id)}
-              className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-orange-50 px-2 py-3 text-sm font-semibold text-orange-600 transition hover:bg-orange-100"
+              className="btn min-w-0 flex-1  rounded-xl border-none bg-orange-50 text-orange-600 transition-all duration-200 hover:scale-105 active:scale-95 hover:bg-orange-200"
             >
-              <FiEdit2 size={16} />
+              <FiEdit2 size={16} className="shrink-0" />
               Edit
             </button>
 
             <button
               type="button"
-              popoverTarget="delete-modal"
-              popoverTargetAction="show"
               onClick={() => handleDelete(assignment.id)}
-              className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-50 px-2 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-100"
+              className="btn min-w-0 flex-1 border-none rounded-xl bg-red-50  text-red-600 transition-all duration-200 hover:scale-105 active:scale-95  hover:bg-red-200"
             >
-              <FiTrash2 size={16} />
+              <FiTrash2 size={16} className="shrink-0" />
               Delete
             </button>
           </div>
@@ -165,16 +147,15 @@ const AssignmentCard = ({
         {isStudent && (
           <button
             type="button"
-            onClick={() => {
-              setSelectedAssignmentId(assignment.id);
-              setShowSubmitForm(true);
-            }}
+            onClick={() =>
+              navigate(`/${user.role}/assignments/${assignment.id}`)
+            }
             disabled={isSubmitted || isPastDueDate}
             className={`mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
               isSubmitted
-                ? "cursor-not-allowed bg-emerald-50 text-emerald-600"
+                ? "disabled:cursor-not-allowed bg-emerald-50 text-emerald-600"
                 : isPastDueDate
-                  ? "cursor-not-allowed bg-red-50 text-red-600"
+                  ? "disabled:cursor-not-allowed bg-red-50 text-red-600"
                   : "bg-teal-600 text-white hover:bg-teal-700"
             }`}
           >
@@ -194,45 +175,6 @@ const AssignmentCard = ({
           </button>
         )}
       </div>
-
-      {showSubmitForm && (
-        <SubmitAssignmentModal
-          title={assignment.description}
-          isLoading={isLoading}
-          assignmentQuestions={assignment.assignmentQuestions}
-          onCancel={() => {
-            setShowSubmitForm(false);
-            setSelectedAssignmentId(null);
-          }}
-          onSubmit={async (answers) => {
-            if (!selectedAssignmentId) return false;
-
-            // Prevent rapid clicks
-            if (isSubmitting.current) return false;
-
-            isSubmitting.current = true;
-            setIsLoading(true);
-
-            try {
-              const success = await handleSubmit(selectedAssignmentId, answers);
-
-              if (!success) return false;
-
-              setShowSubmitForm(false);
-              setSelectedAssignmentId(null);
-
-              return true;
-            } catch (error) {
-              console.error(error);
-              toast.error("Something went wrong");
-              return false;
-            } finally {
-              isSubmitting.current = false;
-              setIsLoading(false);
-            }
-          }}
-        />
-      )}
 
       {/* See result  */}
       <ResultModal
