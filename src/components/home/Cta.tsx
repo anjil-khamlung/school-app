@@ -82,7 +82,7 @@ const Cta = ({ isAuthenticated, dashboardPath }: CtaProps) => {
           ) : (
             <button
               onClick={() => navigate(dashboardPath)}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-7 py-3.5 font-semibold text-teal-700 shadow-xl transition-all duration-200 hover:scale-105 hover:bg-teal-50 active:scale-[0.97] sm:w-auto"
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-7 py-3.5 font-semibold text-teal-700 shadow-xl transition-all duration-200 hover:scale-105 hover:bg-teal-50 active:scale-95 sm:w-auto"
             >
               <FiBookOpen size={18} />
               Go to Dashboard

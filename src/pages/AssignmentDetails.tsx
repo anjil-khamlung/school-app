@@ -251,7 +251,7 @@ const AssignmentDetails = () => {
                           setSelectedAssignmentId(assignment.id);
                           setShowSubmitForm(true);
                         }}
-                        className="mt-6 flex cursor-pointer items-center gap-2 rounded-xl bg-teal-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-700"
+                        className="btn  border-none mt-4 rounded-xl bg-teal-600 text-white transition-all duration-200 hover:scale-105 active:scale-95 hover:bg-teal-700"
                       >
                         Give Answers
                       </button>
@@ -266,9 +266,10 @@ const AssignmentDetails = () => {
 
       {showSubmitForm && (
         <SubmitAssignmentModal
+          mode="submit"
           answers={answers}
           setAnswers={setAnswers}
-          title={assignment.description}
+          description={assignment.description}
           isLoading={isLoading}
           assignmentQuestions={assignment.assignmentQuestions}
           onCancel={() => {

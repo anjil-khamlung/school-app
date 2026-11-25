@@ -19,15 +19,15 @@ const AnnouncementCard = ({
 }: AnnouncementCardProps) => {
   const { currentUser } = useSchoolStore();
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md">
+    <Link
+      to={`/${currentUser?.role}/announcements/${announcement.id}`}
+      className="block rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md"
+    >
       <div className="flex items-start gap-4">
         {/* Icon */}
-        <Link
-          to={`/${currentUser?.role}/announcements/${announcement.id}`}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600"
-        >
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
           <FiBell size={20} />
-        </Link>
+        </div>
 
         {/* Content */}
         <div className="min-w-0 flex-1">
@@ -85,7 +85,7 @@ const AnnouncementCard = ({
           </p>
         </div>
       </div>
-    </div>
+    </Link>
   );
 };
 

@@ -68,7 +68,7 @@ const Assignments = () => {
 
   const initialQuestions = {
     question: "",
-    marks: "25",
+    marks: 25,
   };
   const [questions, setQuestions] = useState<AssignmentQuestion[]>([
     initialQuestions,
@@ -136,6 +136,8 @@ const Assignments = () => {
     getTeacherAssignmentStats,
   ]);
 
+  // Fetch the student's submitted assignments and store their assignment IDs
+  // to track which assignments have already been submitted
   useEffect(() => {
     const loadSubmittedAssignments = async () => {
       const submissions = await getSubmittedAssignmentsForStudent(
@@ -217,7 +219,7 @@ const Assignments = () => {
 
     if (hasSubmissions) {
       toast.error("Cannot edit because students have submitted assignments.", {
-        autoClose: 3000,
+        autoClose: 2000,
         onClose: () => {
           isEditing.current = false;
         },
@@ -261,7 +263,6 @@ const Assignments = () => {
 
     isEditing.current = false;
   };
-
 
   //delete assignment
   const handleconfirmDelete = async () => {

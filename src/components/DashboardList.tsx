@@ -43,7 +43,7 @@ const DashboardList = ({
 
         <button
           onClick={() => navigate(viewAllPath)}
-          className={`flex cursor-pointer items-center gap-1 text-sm font-semibold ${iconColor} `}
+          className={`flex cursor-pointer items-center gap-1 text-sm font-semibold transition-all duration-200  hover:scale-105 active:scale-95   ${iconColor} `}
         >
           View all
           <FiArrowRight size={15} />

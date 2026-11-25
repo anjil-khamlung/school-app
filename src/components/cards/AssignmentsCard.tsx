@@ -12,6 +12,7 @@ import type { Assignment, Result } from "../../type/AssignmentType";
 import type { Class } from "../../type/classType";
 import ResultModal from "../modals/ResultModal";
 import { useNavigate } from "react-router-dom";
+import { useState } from "react";
 
 interface AssignmentCardProps {
   assignment: Assignment;
@@ -36,6 +37,7 @@ const AssignmentCard = ({
   result,
   obtainedMarks,
 }: AssignmentCardProps) => {
+  const [isResultOpen, setIsResultOpen] = useState(false);
   const navigate = useNavigate();
   const isTeacher = user?.role === "teacher";
   const isStudent = user?.role === "student";
@@ -78,12 +80,15 @@ const AssignmentCard = ({
           ) : isSubmitted ? (
             <button
               type="button"
-              popoverTarget={`result-${assignment.id}`}
-              popoverTargetAction="show"
+              onClick={() => setIsResultOpen(true)}
               className="rounded-xl bg-slate-50 px-3 py-2 cursor-pointer hover:bg-slate-200"
             >
-              <p className="text-xs font-medium text-emerald-600">See Result</p>
+              <p className="text-xs font-medium text-emerald-600  active:scale-95">See Result</p>
             </button>
+          ) : isPastDueDate ? (
+            <p className="rounded-xl bg-red-50 px-3 py-1 text-xs font-medium text-red-600">
+              Fail
+            </p>
           ) : null}
         </div>
 
@@ -178,7 +183,8 @@ const AssignmentCard = ({
 
       {/* See result  */}
       <ResultModal
-        id={`result-${assignment.id}`}
+        isOpen={isResultOpen}
+        onClose={() => setIsResultOpen(false)}
         obtainedMarks={obtainedMarks}
         result={result}
         fullMarks={assignment.fullMarks ?? 0}

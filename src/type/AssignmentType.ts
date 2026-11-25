@@ -52,7 +52,7 @@ export type CreateAssignment = Omit<Assignment, "id">;
 export interface AssignmentQuestion {
   id?: string;
   question: string;
-  marks: number|string;
+  marks: number;
   questionNumber?: number;
 }
 

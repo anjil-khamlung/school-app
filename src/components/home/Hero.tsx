@@ -61,7 +61,7 @@ const Hero = ({
               {isAuthenticated ? (
                   <button
                     onClick={() => navigate(dashboardPath)}
-                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-teal-600 px-6 py-3.5 font-semibold text-white shadow-lg shadow-teal-600/20 transition-all duration-200 hover:scale-105  hover:bg-teal-700 sm:w-auto"
+                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-teal-600 px-6 py-3.5 font-semibold text-white shadow-lg shadow-teal-600/20 transition-all duration-200 active:scale-95 hover:scale-105  hover:bg-teal-700 sm:w-auto"
                   >
                     Go to Dashboard
                     <FiArrowRight />
@@ -70,7 +70,7 @@ const Hero = ({
                 <>
                   <button
                     onClick={() => navigate("/login")}
-                    className="flex cursor-pointer w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-6 py-3.5 font-semibold text-white shadow-lg shadow-teal-600/20 transition-all duration-200 hover:scale-105  hover:bg-teal-700 sm:w-auto"
+                    className="flex cursor-pointer w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-6 py-3.5 font-semibold text-white shadow-lg shadow-teal-600/20 transition-all duration-200 active:scale-95 hover:scale-105  hover:bg-teal-700 sm:w-auto"
                   >
                     Get Started
                     <FiArrowRight />
@@ -78,7 +78,7 @@ const Hero = ({
 
                   <button
                     onClick={() => navigate("/register")}
-                    className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-6 py-3.5 font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:scale-105  hover:border-teal-300 hover:text-teal-600 sm:w-auto"
+                    className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-6 py-3.5 font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:scale-105  hover:border-teal-300 hover:text-teal-600 sm:w-auto active:scale-95"
                   >
                     Create Account
                   </button>

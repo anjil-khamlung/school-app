@@ -1,46 +1,50 @@
-import { FiX } from "react-icons/fi";
 import type { Result } from "../../type/AssignmentType";
 
 interface ResultModalProps {
-  id: string;
   obtainedMarks: number | null | undefined;
   result: Result | undefined;
-  fullMarks: number
-  passMarks:number
+  fullMarks: number;
+  passMarks: number;
+  isOpen: boolean;
+  onClose: () => void;
 }
 
 const ResultModal = ({
-  id,
   obtainedMarks,
   result,
   fullMarks,
-  passMarks
+  passMarks,
+  isOpen,
+  onClose,
 }: ResultModalProps) => {
+  if (!isOpen) return null;
+
   return (
-    <div id={id} popover="auto" className="modal">
-      <div className="modal-box max-w-md bg-white">
+    <div
+      className="modal modal-open bg-black/30 backdrop-blur-xs"
+      onClick={onClose}
+    >
+      <div
+        className="modal-box max-w-md rounded-2xl bg-white"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <h3 className="text-xl font-bold text-slate-800">
-            Assignment Result
-          </h3>
+        <h3 className="text-center text-xl font-bold text-slate-800">
+          Assignment Result
+        </h3>
 
-          <button
-            type="button"
-            popoverTarget={id}
-            popoverTargetAction="hide"
-            className=" btn btn-ghost btn-sm btn-circle"
-          >
-            <FiX size={18} className="text-slate-400" />
-          </button>
-        </div>
-        <div>
-          <p className="mt-1 font-bold text-md text-slate-500">Full Marks: {fullMarks}</p>
+        {/* Full and Pass Marks */}
+        <div className="mt-4">
+          <p className="mt-1 text-md font-bold text-slate-500">
+            Full Marks: {fullMarks}
+          </p>
 
-          <p className="text-md font-bold text-slate-500">Pass Marks: {passMarks}</p>
+          <p className="text-md font-bold text-slate-500">
+            Pass Marks: {passMarks}
+          </p>
         </div>
 
-        {/* Marks */}
+        {/* Obtained Marks */}
         <div className="mt-6 rounded-xl bg-slate-50 p-5 text-center">
           <p className="text-sm text-slate-500">Obtained Marks</p>
 
@@ -78,22 +82,13 @@ const ResultModal = ({
         <div className="modal-action">
           <button
             type="button"
-            popoverTarget={id}
-            popoverTargetAction="hide"
-            className="btn bg-teal-600 text-white hover:bg-teal-700"
+            onClick={onClose}
+            className="btn rounded-xl border-none bg-teal-600 text-white transition-all duration-200 hover:scale-105 active:scale-95 hover:bg-teal-700"
           >
             Close
           </button>
         </div>
       </div>
-
-      {/* Click outside to close */}
-      <div
-        className="modal-backdrop"
-        onClick={() => {
-          document.getElementById(id)?.hidePopover();
-        }}
-      />
     </div>
   );
 };

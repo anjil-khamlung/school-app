@@ -191,7 +191,7 @@ const SubmittedAssignments = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedSubmission(submission)}
-                  className="mt-3 cursor-pointer text-sm font-semibold text-teal-600 hover:text-teal-700"
+                  className="mt-3 cursor-pointer text-sm font-semibold text-teal-600 transition-all duration-200  hover:scale-105 active:scale-95   hover:text-teal-700"
                 >
                   Check assignment
                 </button>

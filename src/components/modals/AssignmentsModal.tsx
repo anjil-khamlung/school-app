@@ -75,7 +75,7 @@ const AssignmentModal = ({
     setSearch("");
     setQuestions([initialQuestions]);
     setErrors({});
-  }
+  };
 
   // fetch classes and subjects
   useEffect(() => {
@@ -130,7 +130,7 @@ const AssignmentModal = ({
     );
   };
 
-  //classes that are crated by user
+  //classes that are created by user
   const availableClassOptions = classOptions.filter((classItem) =>
     classes.some(
       (item) =>
@@ -249,7 +249,7 @@ const AssignmentModal = ({
           const success = await addAssignmentQuestions(
             assignmentId!,
             item.question,
-            Number(item.marks),
+            item.marks,
             index + 1,
           );
 
@@ -269,7 +269,7 @@ const AssignmentModal = ({
       loadData();
 
       // Common cleanup
-     closeModal();
+      closeModal();
     } catch (error) {
       console.error(error);
       toast.error("Something went wrong");
@@ -286,10 +286,10 @@ const AssignmentModal = ({
         onClick={closeModal}
       >
         <div
-          className="modal-box max-h-[98vh] max-w-2xl overflow-y-auto bg-white"
+          className="modal-box rounded-2xl max-h-[98vh] max-w-2xl overflow-y-auto bg-white"
           onClick={(e) => e.stopPropagation()}
         >
-          <h3 className="text-xl font-bold text-slate-900">
+          <h3 className="w-full text-xl font-bold text-slate-900 text-center">
             {editingAssignmentId !== null
               ? "Edit Assignment"
               : "Create Assignment"}
@@ -324,7 +324,7 @@ const AssignmentModal = ({
               />
 
               {/* Due Date */}
-              <div className="relative">
+              <div className="relative  cursor-pointer">
                 <InputField
                   label="Date"
                   type="date"
@@ -380,7 +380,7 @@ const AssignmentModal = ({
                 <button
                   type="button"
                   onClick={addQuestion}
-                  className="btn btn-sm rounded-xl border-none bg-teal-600 text-white transition-all duration-200  hover:scale-105 active:scale-95 hover:bg-teal-700"
+                  className="btn btn-sm rounded-xl border-none bg-teal-600 text-white transition-all duration-200  hover:scale-105 active:scale-90 hover:bg-teal-700"
                 >
                   <FiPlus size={16} />
                   Add Question
@@ -433,12 +433,12 @@ const AssignmentModal = ({
 
                       <input
                         name={`marks-${index}`}
-                        type="text"
+                        type="number"
                         value={item.marks}
                         onChange={(e) =>
                           updateQuestion(index, "marks", e.target.value)
                         }
-                        className="input input-bordered w-24 bg-white "
+                        className="input input-bordered w-20 bg-white [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                       />
                     </div>
                     {/* marks error  */}

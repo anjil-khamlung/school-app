@@ -107,7 +107,7 @@ useEffect(() => {
                     setName(currentUser?.name || "");
                     setIsEditing(true);
                   }}
-                  className="cursor-pointer text-sm font-semibold text-orange-600 hover:text-orange-500"
+                  className="cursor-pointer text-sm font-semibold text-orange-600 transition-all duration-200  active:scale-95 hover:scale-105 hover:text-orange-500"
                 >
                   Edit Name
                 </button>
@@ -186,7 +186,7 @@ useEffect(() => {
             <div className="flex justify-between gap-3">
               <button
                 type="submit"
-                className="flex cursor-pointer items-center gap-2 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
+                className="btn border-none rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white transition-all duration-200  hover:scale-105 active:scale-95 hover:bg-teal-700"
               >
                 <FiSave size={17} />
                 Save Changes
@@ -198,7 +198,7 @@ useEffect(() => {
                   setName(originalName);
                   setIsEditing(false);
                 }}
-                className="cursor-pointer rounded-xl bg-red-600  px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-700"
+                className="btn  bg-white rounded-xl border-slate-200 text-slate-700 transition-all duration-200  hover:scale-105 active:scale-95 hover:bg-slate-200"
               >
                 Cancel
               </button>

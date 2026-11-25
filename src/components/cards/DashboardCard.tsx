@@ -49,7 +49,7 @@ const DashboardCard = ({
         <button
           type="button"
           onClick={onClick}
-          className={`mt-5 flex cursor-pointer items-center gap-1 text-sm font-semibold ${textStyle}`}
+          className={`mt-5 flex cursor-pointer items-center gap-1 text-sm font-semibold transition-all duration-200  hover:scale-105 active:scale-95   ${textStyle}`}
         >
           {buttonText}
           <FiArrowRight size={15} />

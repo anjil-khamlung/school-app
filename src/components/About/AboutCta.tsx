@@ -17,7 +17,7 @@ const AboutCta = () => {
 
         <button
           onClick={() => navigate("/register")}
-          className="mt-8 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-white px-7 py-3.5 font-semibold text-teal-700 shadow-xl transition-all duration-200 hover:scale-105  hover:bg-teal-50"
+          className="mt-8 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-white px-7 py-3.5 font-semibold text-teal-700 shadow-xl transition-all duration-200 hover:scale-105  hover:bg-teal-50 active:scale-95"
         >
           Get Started
           <FiArrowRight size={18} />

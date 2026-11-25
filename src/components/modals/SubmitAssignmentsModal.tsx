@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { FiX } from "react-icons/fi";
 import { toast } from "react-toastify";
 import type {
   AssignmentAnswer,
@@ -18,7 +17,7 @@ interface SubmitAssignmentModalProps {
     questionMarks: Record<string, number | string>,
   ) => Promise<boolean>;
   mode?: "submit" | "view";
-  title?: string;
+  description?: string;
   assignmentQuestions?: AssignmentQuestion[];
   assignmentAnswers?: AssignmentAnswer[];
   isLoading: boolean;
@@ -32,12 +31,11 @@ const SubmitAssignmentModal = ({
   onSubmit,
   onGrade,
   mode = "submit",
-  title,
+  description,
   assignmentQuestions,
   assignmentAnswers,
   isLoading,
 }: SubmitAssignmentModalProps) => {
-
   const [questionMarks, setQuestionMarks] = useState<
     Record<string, number | string>
   >({});
@@ -74,15 +72,19 @@ const SubmitAssignmentModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-2xl">
+    <div
+      className="modal modal-open bg-black/30 backdrop-blur-xs"
+      onClick={onCancel}
+    >
+      <div
+        className="modal-box rounded-2xl max-h-[98vh] max-w-2xl overflow-y-auto bg-white"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
         <div className="flex items-start justify-between">
           <div className="min-w-0 flex-1">
-            <h2 className="text-xl font-bold text-slate-900">
-              {mode === "view"
-                ? `Title: ${submission?.assignmentTitle}`
-                : "Submit Assignment"}
+            <h2 className="text-xl font-bold text-slate-900 text-center">
+              {mode === "view" ? "Submit Marks" : "Submit Assignment"}
             </h2>
 
             {mode === "view" && (
@@ -99,6 +101,10 @@ const SubmitAssignmentModal = ({
                     {submission?.subject}
                   </p>
 
+                  <p>
+                    <span className="font-medium text-slate-700">Title:</span>{" "}
+                    {submission?.assignmentTitle}
+                  </p>
                   <p>
                     <span className="font-medium text-slate-700">
                       Description:
@@ -126,20 +132,12 @@ const SubmitAssignmentModal = ({
               </div>
             )}
           </div>
-
-          <button
-            type="button"
-            onClick={onCancel}
-            className="cursor-pointer rounded-lg bg-slate-50 p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
-          >
-            <FiX size={25} />
-          </button>
         </div>
 
         {/* Content */}
         {mode === "submit" ? (
           <>
-            <p className="mt-1">Description: {title}</p>
+            <p className="mt-1">Description: {description}</p>
 
             <p className="mt-2 text-sm text-slate-500">
               Answer each question below. Your answers will be submitted
@@ -180,7 +178,8 @@ const SubmitAssignmentModal = ({
                     <textarea
                       value={answers?.[item.id ?? ""] ?? ""}
                       onChange={(e) =>
-                        setAnswers && setAnswers((prev) => ({
+                        setAnswers &&
+                        setAnswers((prev) => ({
                           ...prev,
                           [item.id ?? ""]: e.target.value,
                         }))
@@ -261,7 +260,7 @@ const SubmitAssignmentModal = ({
                               [item.id ?? ""]: e.target.value,
                             }))
                           }
-                          className="w-20 rounded-lg border border-slate-200 bg-white px-3 py-2 text-center text-sm outline-none focus:border-teal-500"
+                          className="w-20 rounded-lg border border-slate-200 bg-white px-3 py-2 text-center text-sm outline-none focus:border-teal-500 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                         />
                       )}
                     </div>
@@ -293,21 +292,20 @@ const SubmitAssignmentModal = ({
             </div>
           )}
 
-          {mode === "submit" ? (
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={onCancel}
-                className="cursor-pointer rounded-xl bg-red-500 px-6 py-3 text-sm font-semibold text-white transition hover:bg-red-600"
-              >
-                Cancel
-              </button>
+          <div className="flex gap-2">
+            {/* Common Cancel button */}
+            <button
+              type="button"
+              onClick={onCancel}
+              className="btn bg-white rounded-xl border-slate-200 text-slate-700 transition-all duration-200 hover:scale-105 active:scale-95 hover:bg-slate-200"
+            >
+              Cancel
+            </button>
 
+            {mode === "submit" ? (
               <button
                 type="button"
                 onClick={() => {
-                  //Does this question have no answer or only spaces?
-                  //Is there at least one question with no answer?
                   const hasEmptyAnswer = assignmentQuestions?.some(
                     (q) => !answers || !answers[q.id ?? ""]?.trim(),
                   );
@@ -317,29 +315,29 @@ const SubmitAssignmentModal = ({
                     return;
                   }
 
-                  onSubmit?.(answers? answers : {});
+                  onSubmit?.(answers ?? {});
                 }}
-                className="cursor-pointer rounded-xl bg-teal-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="btn rounded-xl bg-teal-600 border-none text-white transition-all duration-200 hover:scale-105 active:scale-95 hover:bg-teal-700"
               >
                 {isLoading && (
-                  <span className="loading loading-spinner  loading-sm mr-2"></span>
+                  <span className="loading loading-spinner loading-sm mr-2"></span>
                 )}
                 Submit Assignment
               </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={handleGrade}
-              disabled={isGraded}
-              className="cursor-pointer rounded-xl bg-teal-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {isLoading && (
-                <span className="loading loading-spinner  loading-sm mr-2"></span>
-              )}
-              {isGraded ? "Submitted" : "submit"}
-            </button>
-          )}
+            ) : (
+              <button
+                type="button"
+                onClick={handleGrade}
+                disabled={isGraded}
+                className="px-4 rounded-xl bg-teal-600 border-none text-white transition-all duration-200 enabled:hover:scale-105 enabled:active:scale-95 enabled:hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isLoading && (
+                  <span className="loading loading-spinner loading-sm mr-2"></span>
+                )}
+                {isGraded ? "Submitted" : "Submit"}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>

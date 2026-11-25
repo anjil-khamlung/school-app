@@ -84,21 +84,26 @@ const ClassModal = ({
   }, [getClass, getSubjects, getClasses]);
 
   // filter subjects
-  const availableSubjectOptions = subjectOptions.filter(
-    (subject) =>
-      !classes.some(
-        (item) =>
-          item.classId === formData.classId && item.subjectId === subject.value,
-      ),
-  );
+const availableSubjectOptions = subjectOptions.filter(
+  (subject) =>
+    !classes.some(
+      (item) =>
+        item.id !== editingClassId &&
+        item.classId === formData.classId &&
+        item.subjectId === subject.value,
+    ),
+);
 
   // Filter time
-  const availableTimeOptions = time.filter(
-    (time) =>
-      !classes.some(
-        (item) => item.classId === formData.classId && item.time === time,
-      ),
-  );
+const availableTimeOptions = time.filter(
+  (time) =>
+    !classes.some(
+      (item) =>
+        item.id !== editingClassId &&
+        item.classId === formData.classId &&
+        item.time === time,
+    ),
+);
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -174,10 +179,10 @@ const ClassModal = ({
           }}
         >
           <div
-            className="modal-box max-w-2xl overflow-visible bg-white"
+            className="modal-box max-w-2xl rounded-2xl overflow-visible bg-white"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-xl font-bold text-slate-900">
+            <h3 className="text-xl font-bold text-slate-900 text-center">
               {editingClassId !== null ? "Edit Class" : "Create New Class"}
             </h3>
 
