@@ -5,8 +5,9 @@ import { useClasses } from "../store/useClasses";
 import { useAssignments } from "../store/useAssignments";
 import BackLink from "../components/BackLink";
 import { useSchoolStore } from "../store/useSchoolStore";
-import SubmitAssignmentModal from "../components/modals/SubmitAssignmentsModal";
+
 import { toast } from "react-toastify";
+import ConfirmModal from "../components/modals/ConfirmModal";
 
 const AssignmentDetails = () => {
   const { assignmentId } = useParams();
@@ -14,22 +15,21 @@ const AssignmentDetails = () => {
     assignments,
     getAssignments,
     submitAssignment,
+    getAssignmentAnswers,
     getSubmittedAssignmentsForStudent,
   } = useAssignments();
   const { classes, getClasses } = useClasses();
   const { currentUser } = useSchoolStore();
-
-  const [showSubmitForm, setShowSubmitForm] = useState(false);
-  const [selectedAssignmentId, setSelectedAssignmentId] = useState<
-    string | null
-  >(null);
+  const isSubmitting = useRef(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
 
-  const isSubmitting = useRef(false);
-  const isSubmittedRef = useRef(false);
+  const isStudent = currentUser?.role === "student";
 
   const storageKey = `assignment-draft-${assignmentId}`;
+
+  const [isSubmissionChecked, setIsSubmissionChecked] = useState(false);
 
   // Load previously saved answers
   const [answers, setAnswers] = useState<Record<string, string>>(() => {
@@ -45,41 +45,107 @@ const AssignmentDetails = () => {
     getClasses();
   }, []);
 
-  // Automatically save answers whenever they change
-  useEffect(() => {
-    // Don't save drafts after successful submission
-    if (isSubmittedRef.current) return;
-
-    localStorage.setItem(storageKey, JSON.stringify(answers));
-  }, [answers, storageKey]);
-
-  const assignment = assignments.find(
-    (assignment) => assignment.id === assignmentId,
-  );
-
-  //Check whether the student has already submitted
+  // Check whether the student has already submitted
   useEffect(() => {
     if (!currentUser) return;
 
+    if (!isStudent) {
+      setIsSubmissionChecked(true);
+      return;
+    }
+
+    let isActive = true;
+
     const checkSubmission = async () => {
-      const submissions = await getSubmittedAssignmentsForStudent(
-        currentUser.id,
-      );
+      setIsSubmissionChecked(false);
 
-      const submitted = submissions.some(
-        (submission) => submission.assignmentId === assignmentId,
-      );
+      try {
+        const submissions = await getSubmittedAssignmentsForStudent(
+          currentUser.id,
+        );
 
-      setIsSubmitted(submitted);
+        const submission = submissions.find(
+          (item) => item.assignmentId === assignmentId,
+        );
 
-      if (submitted) {
-        isSubmittedRef.current = true;
+        if (!isActive) return;
+
+        if (!submission) {
+          setIsSubmitted(false);
+          return;
+        }
+
+        setIsSubmitted(true);
+
+        // Remove saved draft because the assignment is already submitted
         localStorage.removeItem(storageKey);
+
+        // Fetch previously submitted answers
+        const submittedAnswers = await getAssignmentAnswers(submission.id);
+
+        if (!isActive) return;
+
+        const formattedAnswers = Object.fromEntries(
+          submittedAnswers.map((item) => [item.questionId, item.answer ?? ""]),
+        );
+
+        setAnswers(formattedAnswers);
+      } catch (error) {
+        console.error("Error checking submission:", error);
+      } finally {
+        if (isActive) {
+          setIsSubmissionChecked(true);
+        }
       }
     };
 
     checkSubmission();
-  }, [currentUser, assignmentId, storageKey]);
+
+    return () => {
+      isActive = false;
+    };
+  }, [
+    currentUser?.id,
+    assignmentId,
+    isStudent,
+    storageKey,
+    getSubmittedAssignmentsForStudent,
+    getAssignmentAnswers,
+  ]);
+
+  // Automatically save answers whenever they change
+  useEffect(() => {
+    if (!currentUser || !isStudent) return;
+
+    // Wait until the submission status has been checked
+    if (!isSubmissionChecked || isSubmitted) return;
+
+    localStorage.setItem(storageKey, JSON.stringify(answers));
+  }, [
+    answers,
+    storageKey,
+    currentUser,
+    isStudent,
+    isSubmitted,
+    isSubmissionChecked,
+  ]);
+
+  // Reset submission status and load the saved draft when switching assignments
+  useEffect(() => {
+    setIsSubmitted(false);
+    setIsSubmissionChecked(false);
+
+    try {
+      setAnswers(JSON.parse(localStorage.getItem(storageKey) || "{}"));
+    } catch {
+      setAnswers({});
+    }
+  }, [assignmentId]);
+
+  // Find the assignment matching the current URL parameter
+  const assignment = assignments.find(
+    (assignment) => assignment.id === assignmentId,
+  );
 
   if (!assignment) {
     return (
@@ -106,37 +172,35 @@ const AssignmentDetails = () => {
     assignmentId: string,
     answers: Record<string, string>,
   ) => {
-    if (!currentUser) return false;
+    if (!currentUser || isSubmitting.current || isSubmitted) return;
 
-    const assignment = assignments.find(
-      (assignment) => assignment.id === assignmentId,
-    );
+    isSubmitting.current = true;
+    setIsLoading(true);
 
-    if (!assignment) return false;
+    try {
+      const success = await submitAssignment(
+        assignmentId,
+        currentUser.id,
+        answers,
+      );
 
-    const success = await submitAssignment(
-      assignmentId,
-      currentUser.id,
-      answers,
-    );
-
-    if (success) {
-      // Prevent the auto-save effect from recreating the draft
-      isSubmittedRef.current = true;
+      if (!success) {
+        toast.error("Failed to submit assignment");
+        return;
+      }
 
       setIsSubmitted(true);
-      setAnswers({});
-
-      // Completely remove the current assignment's draft
       localStorage.removeItem(storageKey);
 
-      setShowSubmitForm(false);
       toast.success("Assignment submitted successfully");
-    } else {
-      toast.error("Failed to submit assignment");
+    } catch (error) {
+      console.error(error);
+      toast.error("Something went wrong");
+    } finally {
+      isSubmitting.current = false;
+      setIsLoading(false);
+      setShowConfirmModal(false);
     }
-
-    return success;
   };
 
   return (
@@ -211,97 +275,109 @@ const AssignmentDetails = () => {
           </div>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:p-8">
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-3 sm:p-6 shadow-sm">
           <h2 className="text-lg font-bold text-slate-900">
             Questions ({questions.length})
           </h2>
 
-          {questions.length === 0 ? (
-            <p className="mt-4 text-sm text-slate-500">
-              This assignment has no questions.
-            </p>
-          ) : (
-            <>
-              <ol className="mt-4 space-y-3">
-                {questions.map((q, index) => (
-                  <li
-                    key={q.id ?? index}
-                    className="flex gap-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-700"
-                  >
-                    <span className="font-bold text-teal-600">
-                      {index + 1}.
+          <div className="mt-5 max-h-[60vh] space-y-4 overflow-y-auto pr-1">
+            {questions.map((q, index) => (
+              <div
+                key={q.id ?? index}
+                className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm"
+              >
+                {/* Question header */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-sm font-semibold text-teal-700">
+                      {index + 1}
                     </span>
-                    <span>{q.question}</span>
-                  </li>
-                ))}
-              </ol>
-              {currentUser?.role === "student" && (
-                <>
-                  {isSubmitted ? (
-                    <button
-                      disabled
-                      className="mt-6 flex cursor-not-allowed items-center gap-2 rounded-xl bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-600 "
-                    >
-                      Already Submitted
-                    </button>
-                  ) : (
-                    !isPastDueDate && (
-                      <button
-                        onClick={() => {
-                          setSelectedAssignmentId(assignment.id);
-                          setShowSubmitForm(true);
-                        }}
-                        className="btn  border-none mt-4 rounded-xl bg-teal-600 text-white transition-all duration-200 hover:scale-105 active:scale-95 hover:bg-teal-700"
-                      >
-                        Give Answers
-                      </button>
-                    )
-                  )}
-                </>
+
+                    <p className="min-w-0 wrap-break-word pt-1 font-medium leading-6 text-slate-800">
+                      {q.question}
+                    </p>
+                  </div>
+
+                  {/* Marks */}
+                  <span className="shrink-0 rounded-lg bg-slate-100 px-3 py-2 text-xs font-medium text-slate-600">
+                    {q.marks} marks
+                  </span>
+                </div>
+                {/* Answer - Only for students who haven't submitted and are before deadline */}
+                {isStudent && (
+                  <div className="mt-4">
+                    <label className="mb-2 block text-sm font-medium text-slate-600">
+                      Your answer
+                    </label>
+
+                    <textarea
+                      value={answers?.[q.id ?? ""] ?? ""}
+                      onChange={(e) =>
+                        setAnswers((prev) => ({
+                          ...prev,
+                          [q.id ?? ""]: e.target.value,
+                        }))
+                      }
+                      disabled={isSubmitted || isPastDueDate}
+                      placeholder="Write your answer here..."
+                      rows={2}
+                      className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-500/10"
+                    />
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {isStudent && (
+            <div className="mt-5 flex justify-end">
+              {isSubmitted ? (
+                <span className="rounded-xl bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-600">
+                  Submitted
+                </span>
+              ) : isPastDueDate ? (
+                <span className="rounded-xl bg-red-50 px-4 py-2 text-sm font-semibold text-red-600">
+                  Deadline Passed
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    // Prevent submission if all answers are empty
+                    if (
+                      questions.some(
+                        (question) =>
+                          question.id == null || !answers[question.id]?.trim(),
+                      )
+                    ) {
+                      toast.error(
+                        "Please answer all questions before submitting",
+                      );
+                      return;
+                    }
+                    setShowConfirmModal(true);
+                  }}
+                  disabled={isLoading}
+                  className="btn rounded-xl border-none bg-teal-600 text-white transition-all duration-200 hover:scale-105 active:scale-95 hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  Submit Assignment
+                </button>
               )}
-            </>
+            </div>
           )}
         </div>
       </div>
-
-      {showSubmitForm && (
-        <SubmitAssignmentModal
-          mode="submit"
-          answers={answers}
-          setAnswers={setAnswers}
-          description={assignment.description}
-          isLoading={isLoading}
-          assignmentQuestions={assignment.assignmentQuestions}
+      {/* Confirm modal for submission confirmation */}
+      {showConfirmModal && (
+        <ConfirmModal
+          title="Confirm Submission"
+          message="Are you sure you want to submit your answers? You won't be able to edit them after submission."
           onCancel={() => {
-            setShowSubmitForm(false);
+            setShowConfirmModal(false);
           }}
-          onSubmit={async (answers) => {
-            if (!selectedAssignmentId) return false;
-
-            // Prevent rapid clicks
-            if (isSubmitting.current) return false;
-
-            isSubmitting.current = true;
-            setIsLoading(true);
-
-            try {
-              const success = await handleSubmit(selectedAssignmentId, answers);
-
-              if (!success) return false;
-
-              setShowSubmitForm(false);
-              setSelectedAssignmentId(null);
-
-              return true;
-            } catch (error) {
-              console.error(error);
-              toast.error("Something went wrong");
-              return false;
-            } finally {
-              isSubmitting.current = false;
-              setIsLoading(false);
-            }
-          }}
+          onConfirm={() => handleSubmit(assignment.id, answers)}
+          confirmButtonText="Submit"
+          isLoading={isLoading}
         />
       )}
     </>

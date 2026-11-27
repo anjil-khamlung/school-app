@@ -94,13 +94,13 @@ const SubmittedAssignments = () => {
   const subject = currentClass?.subject?.subjectName;
 
   return (
-    <div className="mx-auto w-full max-w-7xl p-2 lg:p-4">
+    <div className="mx-auto w-full max-w-7xl p-3 sm:p-4 lg:p-6">
       {/* Header */}
       <div className="mb-6">
         <BackLink text="Back to available assignments" />
 
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold text-slate-900 mr-4">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 mr-2 sm:mr-4">
             Submitted Assignments
           </h1>
           <FiCircle size={7} className="fill-orange-400 text-orange-400" />
@@ -141,32 +141,34 @@ const SubmittedAssignments = () => {
           {submissions.map((submission) => (
             <div
               key={submission.id}
-              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm"
             >
-              <div className="flex items-start justify-between">
-                <div>
-                  <h2 className="text-lg font-semibold text-slate-900">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-lg font-semibold text-slate-900 wrap-break-word">
                     {submission.assignmentTitle}
                   </h2>
 
-                  <div className="mt-2 flex gap-4 text-sm text-slate-500">
-                    <span className="flex items-center gap-1">
-                      <FiUser />
-                      {submission.studentName}
+                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm text-slate-500">
+                    <span className="flex items-center gap-1 min-w-0">
+                      <FiUser className="shrink-0" />
+                      <span className="wrap-break-word">
+                        {submission.studentName}
+                      </span>
                     </span>
 
                     <span className="flex items-center gap-1">
-                      <FiFileText />
+                      <FiFileText className="shrink-0" />
                       {submission.class}
                     </span>
 
                     <span className="flex items-center gap-1">
-                      <FiBookOpen />
+                      <FiBookOpen className="shrink-0" />
                       {submission.subject}
                     </span>
 
                     <span className="flex items-center gap-1">
-                      <FiCalendar />
+                      <FiCalendar className="shrink-0" />
                       {submission.date
                         ? new Date(submission.date).toLocaleDateString()
                         : "No date"}
@@ -177,21 +179,23 @@ const SubmittedAssignments = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedSubmission(submission)}
+                  className="shrink-0 rounded-lg bg-teal-50 p-2"
+                  aria-label="View submission"
                 >
-                  <FiFileText className="text-xl text-teal-600 bg-teal-50  cursor-pointer " />
+                  <FiFileText className="text-xl text-teal-600" />
                 </button>
               </div>
 
               {/* Submission preview */}
-              <div className="mt-5 rounded-xl bg-slate-50 p-4">
-                <p className="line-clamp-1 text-sm leading-6 text-slate-700">
+              <div className="mt-5 min-w-0 rounded-xl bg-slate-50 p-3 sm:p-4">
+                <p className="line-clamp-2 wrap-break-word text-sm leading-6 text-slate-700">
                   {submission.content}
                 </p>
 
                 <button
                   type="button"
                   onClick={() => setSelectedSubmission(submission)}
-                  className="mt-3 cursor-pointer text-sm font-semibold text-teal-600 transition-all duration-200  hover:scale-105 active:scale-95   hover:text-teal-700"
+                  className="mt-3 cursor-pointer text-sm font-semibold text-teal-600 hover:text-teal-700 active:scale-95"
                 >
                   Check assignment
                 </button>

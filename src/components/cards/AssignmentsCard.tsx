@@ -62,7 +62,6 @@ const AssignmentCard = ({
             onClick={() =>
               navigate(`/${user.role}/assignments/${assignment.id}`)
             }
-            aria-label="Open assignment details"
             className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-xl bg-teal-50 text-teal-600 transition-all duration-200 active:scale-95 hover:scale-105 group-hover:bg-teal-600 group-hover:text-white"
           >
             <FiFileText size={23} />
@@ -72,20 +71,21 @@ const AssignmentCard = ({
           {isTeacher ? (
             <div className="rounded-xl bg-emerald-50 p-2">
               <p className="text-xs font-medium text-slate-500">Submitted</p>
-
               <p className="text-center text-md font-bold text-emerald-600">
                 {submittedCount}
               </p>
             </div>
-          ) : isSubmitted ? (
+          ) : isStudent && isSubmitted ? (
             <button
               type="button"
               onClick={() => setIsResultOpen(true)}
               className="rounded-xl bg-slate-50 px-3 py-2 cursor-pointer hover:bg-slate-200"
             >
-              <p className="text-xs font-medium text-emerald-600  active:scale-95">See Result</p>
+              <p className="text-xs font-medium text-emerald-600 active:scale-95">
+                See Result
+              </p>
             </button>
-          ) : isPastDueDate ? (
+          ) : isStudent && isPastDueDate ? (
             <p className="rounded-xl bg-red-50 px-3 py-1 text-xs font-medium text-red-600">
               Fail
             </p>

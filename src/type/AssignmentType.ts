@@ -112,6 +112,7 @@ export interface AssignmentsStore {
 
   getSubmittedAssignmentsForStudent: (studentId: string) => Promise<
     {
+      id: string;
       assignmentId: string;
       obtainedMarks: number;
       result: Result;
@@ -140,6 +141,10 @@ export interface AssignmentsStore {
   getAssignmentQuestions: (
     AssignmentId: string,
   ) => Promise<AssignmentQuestion[]>;
+
+  getAssignmentAnswers: (
+    AssignmentId: string,
+  ) => Promise<AssignmentAnswer[]>;
 
   updateAssignmentQuestion: (
     questionId: string,

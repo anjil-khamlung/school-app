@@ -184,6 +184,10 @@ const Assignments = () => {
           joinedClassSubjectIds.has(assignment.classSubjectId),
         )
       : assignments;
+  
+  const totalAvailableAssignments = visibleAssignments.filter(
+    (assignment) => new Date(assignment.dueDate) >= new Date(),
+  ).length;
 
   //Search
   const filteredAssignments = visibleAssignments.filter((assignment) => {
@@ -377,10 +381,14 @@ const Assignments = () => {
                 ? submittedCount
                 : isTeacher
                   ? stats.totalSubmissions
-                  : assignments.length
+                  : totalAvailableAssignments
             }
             buttonText={isTeacher ? "See assignments" : ""}
-            onClick={() => navigate("/teacher/submittedAssignments")}
+            onClick={
+              isTeacher
+                ? () => navigate("/teacher/submittedAssignments")
+                : undefined
+            }
           />
         </div>
 

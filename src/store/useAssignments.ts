@@ -148,7 +148,7 @@ export const useAssignments = create<AssignmentsStore>((set, get) => ({
   getSubmittedAssignmentsForStudent: async (studentId: string) => {
     const { data, error } = await supabase
       .from("assignmentsSubmitted")
-      .select("assignmentId, obtainedMarks, result")
+      .select("id,assignmentId, obtainedMarks, result")
       .eq("studentId", studentId);
 
     if (error) {
@@ -181,11 +181,11 @@ export const useAssignments = create<AssignmentsStore>((set, get) => ({
   },
 
   //Get submitted Assignments for teachers
-    getSubmittedAssignmentsForTeacher: async (teacherId: string) => {
-  const { data, error } = await supabase
-    .from("assignmentsSubmitted")
-    .select(
-      `
+  getSubmittedAssignmentsForTeacher: async (teacherId: string) => {
+    const { data, error } = await supabase
+      .from("assignmentsSubmitted")
+      .select(
+        `
       *,
       assignments!inner (
         id,
@@ -225,30 +225,32 @@ export const useAssignments = create<AssignmentsStore>((set, get) => ({
         name
       )
     `,
-    )
-    .eq("assignments.teacherId", teacherId);
+      )
+      .eq("assignments.teacherId", teacherId);
 
     if (error) throw error;
 
-      if (error) {
-        console.error("getSubmittedAssignmentsForTeacher error:", error);
-        return [];
-      }
+    if (error) {
+      console.error("getSubmittedAssignmentsForTeacher error:", error);
+      return [];
+    }
 
-  return data.map((submission) => ({
-    ...submission,
-    studentName: submission.users?.name || "Unknown Student",
-    assignmentTitle: submission.assignments.title,
-    description: submission.assignments.description,
-    fullMarks: submission.assignments.fullMarks,
-    passMarks: submission.assignments.passMarks,
-    class: submission.assignments.classes?.class?.className || "Unknown Class",
-    subject:
-      submission.assignments.classes?.subjects?.subjectName || "Unknown Subject",
-    assignmentQuestions: submission.assignments.assignmentQuestions ?? [],
-    assignmentAnswers: submission.assignmentAnswers ?? [],
-  }));
-    },
+    return data.map((submission) => ({
+      ...submission,
+      studentName: submission.users?.name || "Unknown Student",
+      assignmentTitle: submission.assignments.title,
+      description: submission.assignments.description,
+      fullMarks: submission.assignments.fullMarks,
+      passMarks: submission.assignments.passMarks,
+      class:
+        submission.assignments.classes?.class?.className || "Unknown Class",
+      subject:
+        submission.assignments.classes?.subjects?.subjectName ||
+        "Unknown Subject",
+      assignmentQuestions: submission.assignments.assignmentQuestions ?? [],
+      assignmentAnswers: submission.assignmentAnswers ?? [],
+    }));
+  },
 
   //Update submitted assignment answer marks
   updateAnswerMarks: async (questionMarks, assignmentAnswers) => {
@@ -278,28 +280,28 @@ export const useAssignments = create<AssignmentsStore>((set, get) => ({
   },
 
   //teacher asignments and total submissions
-    getTeacherAssignmentStats: async (teacherId: string) => {
-      await get().getAssignments();
-      await get().getSubmissionCounts();
+  getTeacherAssignmentStats: async (teacherId: string) => {
+    await get().getAssignments();
+    await get().getSubmissionCounts();
 
-      const { assignments, getSubmissionCounts } = get();
+    const { assignments, getSubmissionCounts } = get();
 
-      const teacherAssignments = assignments.filter(
-        (assignment) => assignment.teacherId === teacherId,
-      );
+    const teacherAssignments = assignments.filter(
+      (assignment) => assignment.teacherId === teacherId,
+    );
 
-      const submissionCounts = await getSubmissionCounts();
+    const submissionCounts = await getSubmissionCounts();
 
-      const totalSubmissions = teacherAssignments.reduce(
-        (total, assignment) => total + (submissionCounts[assignment.id] || 0),
-        0,
-      );
+    const totalSubmissions = teacherAssignments.reduce(
+      (total, assignment) => total + (submissionCounts[assignment.id] || 0),
+      0,
+    );
 
-      return {
-        teacherAssignments,
-        totalSubmissions,
-      };
-    },
+    return {
+      teacherAssignments,
+      totalSubmissions,
+    };
+  },
 
   //Add assignment questions
   addAssignmentQuestions: async (
@@ -336,6 +338,21 @@ export const useAssignments = create<AssignmentsStore>((set, get) => ({
       return [];
     }
 
+    return data;
+  },
+
+  //Get assignmnet answers
+  getAssignmentAnswers: async (submissionId) => {
+    const { data, error } = await supabase
+      .from("assignmentAnswers")
+      .select("*")
+      .eq("submissionId", submissionId)
+      .order("questionId");
+
+    if (error) {
+      console.error("Error fetching answers:", error);
+      return [];
+    }
 
     return data;
   },

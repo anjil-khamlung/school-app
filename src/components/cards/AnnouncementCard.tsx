@@ -19,15 +19,15 @@ const AnnouncementCard = ({
 }: AnnouncementCardProps) => {
   const { currentUser } = useSchoolStore();
   return (
-    <Link
-      to={`/${currentUser?.role}/announcements/${announcement.id}`}
-      className="block rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md"
-    >
+    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <div className="flex items-start gap-4">
         {/* Icon */}
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
-          <FiBell size={20} />
-        </div>
+        <Link
+          to={`/${currentUser?.role}/announcements/${announcement.id}`}
+          className="flex h-12 w-12 text-xl cursor-pointer items-center justify-center rounded-xl bg-teal-50 text-teal-600 transition-all duration-200 active:scale-95 hover:scale-105 hover:bg-teal-600 hover:text-white "
+        >
+          <FiBell />
+        </Link>
 
         {/* Content */}
         <div className="min-w-0 flex-1">
@@ -60,7 +60,11 @@ const AnnouncementCard = ({
                 {/* Edit */}
                 <button
                   type="button"
-                  onClick={() => handleEdit(announcement.id)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleEdit(announcement.id);
+                  }}
                   className="btn min-w-0 flex-1  rounded-xl border-none bg-orange-50 text-orange-600 transition-all duration-200  hover:scale-105 active:scale-95 hover:bg-orange-200"
                 >
                   <FiEdit2 size={14} className="shrink-0" />
@@ -70,7 +74,11 @@ const AnnouncementCard = ({
                 {/* Delete */}
                 <button
                   type="button"
-                  onClick={() => handleDeleteClick(announcement.id)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleDeleteClick(announcement.id);
+                  }}
                   className="btn min-w-0 flex-1 gap-2 rounded-xl border-none bg-red-50 text-red-600 transition-all duration-200  hover:scale-105 active:scale-95  hover:bg-red-200"
                 >
                   <FiTrash2 size={14} className="shrink-0" />
@@ -85,7 +93,7 @@ const AnnouncementCard = ({
           </p>
         </div>
       </div>
-    </Link>
+    </div>
   );
 };
 
