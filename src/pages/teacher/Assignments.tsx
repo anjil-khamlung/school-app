@@ -431,6 +431,7 @@ const Assignments = () => {
                   user={currentUser}
                   result={submission?.result}
                   obtainedMarks={submission?.obtainedMarks}
+                  refreshData={loadData}
                 />
               );
             })}

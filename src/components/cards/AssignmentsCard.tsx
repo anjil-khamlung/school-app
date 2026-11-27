@@ -12,7 +12,10 @@ import type { Assignment, Result } from "../../type/AssignmentType";
 import type { Class } from "../../type/classType";
 import ResultModal from "../modals/ResultModal";
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useAssignments } from "../../store/useAssignments";
+import { toast } from "react-toastify";
+import ConfirmModal from "../modals/ConfirmModal";
 
 interface AssignmentCardProps {
   assignment: Assignment;
@@ -24,6 +27,7 @@ interface AssignmentCardProps {
   user: User;
   result: Result | undefined;
   obtainedMarks: number | null | undefined;
+  refreshData: () => Promise<void>;
 }
 
 const AssignmentCard = ({
@@ -36,8 +40,15 @@ const AssignmentCard = ({
   user,
   result,
   obtainedMarks,
+  refreshData,
 }: AssignmentCardProps) => {
   const [isResultOpen, setIsResultOpen] = useState(false);
+  const { submitAssignment } = useAssignments();
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+
+  const isSubmittingRef = useRef(false);
   const navigate = useNavigate();
   const isTeacher = user?.role === "teacher";
   const isStudent = user?.role === "student";
@@ -51,6 +62,71 @@ const AssignmentCard = ({
   const selectedClass = classes.find(
     (item) => item.id === assignment.classSubjectId,
   );
+
+  // Validate the student's answers and open the confirmation modal before submitting
+  const handleSubmit = () => {
+    if (isSubmitted || isPastDueDate) return;
+
+    const storageKey = `assignment-draft-${assignment.id}`;
+
+    let answers: Record<string, string>;
+
+    try {
+      answers = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    } catch {
+      toast.error("Unable to load saved answers");
+      return;
+    }
+
+    const questions = assignment.assignmentQuestions ?? [];
+
+    if (
+      questions.length === 0 ||
+      questions.some(
+        (question) => !question.id || !answers[question.id]?.trim(),
+      )
+    ) {
+      toast.error("Please answer all questions before submitting");
+      return;
+    }
+
+    setShowConfirmModal(true);
+  };
+
+  // Submit the assignment after the student confirms, then refresh the submission data
+  const handleConfirmSubmit = async () => {
+    if (isSubmittingRef.current || isSubmitted) return;
+
+    const storageKey = `assignment-draft-${assignment.id}`;
+
+    try {
+      const answers = JSON.parse(localStorage.getItem(storageKey) || "{}");
+
+      isSubmittingRef.current = true;
+      setIsSubmitting(true);
+
+      const success = await submitAssignment(assignment.id, user.id, answers);
+
+      if (!success) {
+        toast.error("Failed to submit assignment");
+        return;
+      }
+
+      localStorage.removeItem(storageKey);
+
+      // Refresh parent data so the card receives the updated isSubmitted prop
+      await refreshData();
+
+      toast.success("Assignment submitted successfully");
+    } catch (error) {
+      console.error(error);
+      toast.error("Something went wrong");
+    } finally {
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
+      setShowConfirmModal(false);
+    }
+  };
 
   return (
     <>
@@ -152,19 +228,19 @@ const AssignmentCard = ({
         {isStudent && (
           <button
             type="button"
-            onClick={() =>
-              navigate(`/${user.role}/assignments/${assignment.id}`)
-            }
-            disabled={isSubmitted || isPastDueDate}
+            onClick={handleSubmit}
+            disabled={isSubmitted || isPastDueDate || isSubmitting}
             className={`mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
               isSubmitted
-                ? "disabled:cursor-not-allowed bg-emerald-50 text-emerald-600"
+                ? "cursor-not-allowed bg-emerald-50 text-emerald-600"
                 : isPastDueDate
-                  ? "disabled:cursor-not-allowed bg-red-50 text-red-600"
+                  ? "cursor-not-allowed bg-red-50 text-red-600"
                   : "bg-teal-600 text-white hover:bg-teal-700"
             }`}
           >
-            {isSubmitted ? (
+            {isSubmitting ? (
+              <span className="loading loading-spinner loading-sm" />
+            ) : isSubmitted ? (
               <FiCheck size={17} />
             ) : isPastDueDate ? (
               <FiX size={17} />
@@ -172,11 +248,13 @@ const AssignmentCard = ({
               <FiCheck size={17} />
             )}
 
-            {isSubmitted
-              ? "Submitted"
-              : isPastDueDate
-                ? "Deadline Passed"
-                : "Submit"}
+            {isSubmitting
+              ? "Submitting..."
+              : isSubmitted
+                ? "Submitted"
+                : isPastDueDate
+                  ? "Deadline Passed"
+                  : "Submit"}
           </button>
         )}
       </div>
@@ -190,6 +268,18 @@ const AssignmentCard = ({
         fullMarks={assignment.fullMarks ?? 0}
         passMarks={assignment.passMarks ?? 0}
       />
+
+      {/* Confirm modal for submission confirmation */}
+      {showConfirmModal && (
+        <ConfirmModal
+          title="Confirm Submission"
+          message="Are you sure you want to submit your answers? You won't be able to edit them after submission."
+          onCancel={() => setShowConfirmModal(false)}
+          onConfirm={handleConfirmSubmit}
+          confirmButtonText="Submit"
+          isLoading={isSubmitting}
+        />
+      )}
     </>
   );
 };
