@@ -370,6 +370,7 @@ const AssignmentDetails = () => {
       {/* Confirm modal for submission confirmation */}
       {showConfirmModal && (
         <ConfirmModal
+          type="submit"
           title="Confirm Submission"
           message="Are you sure you want to submit your answers? You won't be able to edit them after submission."
           onCancel={() => {

@@ -84,6 +84,9 @@ const Assignments = () => {
     dueDate: "",
   };
   const [formData, setFormData] = useState(initial);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const isDeletingRef = useRef(false);
+
   const isEditing = useRef(false);
 
   const navigate = useNavigate();
@@ -270,11 +273,15 @@ const Assignments = () => {
 
   //delete assignment
   const handleconfirmDelete = async () => {
-    if (selectedAssignmentId === null || !currentUser) return;
+    if (isDeletingRef.current || selectedAssignmentId === null || !currentUser) return;
 
-    const success = await deleteAssignment(
-      selectedAssignmentId,
-      currentUser.id,
+    isDeletingRef.current = true;
+    setIsDeleting(true);
+
+    try {
+      const success = await deleteAssignment(
+        selectedAssignmentId,
+        currentUser.id,
     );
 
     if (!success) {
@@ -282,8 +289,15 @@ const Assignments = () => {
       return;
     }
 
-    setSelectedAssignmentId(null);
-    toast.success("Assignment deleted successfully");
+      setSelectedAssignmentId(null);
+      toast.success("Assignment deleted successfully");
+    } catch (error) {
+      console.error(error);
+      toast.error("Something went wrong");
+    } finally {
+      isDeletingRef.current = false;
+      setIsDeleting(false);
+    }
   };
 
   //Total assignments submitted by a student
@@ -458,12 +472,15 @@ const Assignments = () => {
       {/* Delete confirmation modal */}
       {selectedAssignmentId && (
         <ConfirmModal
+          type="delete"
+          confirmButtonText="Delete"
           title="Delete assignment?"
           message="Are you sure you want to delete this assignment? This action cannot be undone."
           onCancel={() => {
             setSelectedAssignmentId(null);
           }}
           onConfirm={handleconfirmDelete}
+          isLoading={isDeleting}
         />
       )}
     </>

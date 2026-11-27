@@ -18,7 +18,7 @@ const Classes = () => {
   const [editingClassId, setEditingClassId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [isClassModalOpen, setIsClassModalOpen] = useState(false);
-
+  const [isDeleting, setIsDeleting] = useState(false);
   const initial = {
     classId: "",
     subjectId: "",
@@ -27,6 +27,8 @@ const Classes = () => {
   const [formData, setFormData] = useState(initial);
 
   const isEditing = useRef(false);
+  const isDeletingRef = useRef(false);
+
 
   if (!currentUser) return;
 
@@ -125,18 +127,31 @@ const Classes = () => {
     isEditing.current = false;
   };
 
+  // Delete the selected class and prevent duplicate delete requests
   const handleConfirmDelete = async () => {
-    if (selectedClassId === null || !currentUser) return;
-
-    const success = await deleteClass(selectedClassId, currentUser.id);
-
-    if (!success) {
-      toast.error("Failed to delete class");
+    if (isDeletingRef.current || selectedClassId === null || !currentUser)
       return;
-    }
 
-    setSelectedClassId(null);
-    toast.success("Class deleted successfully");
+    isDeletingRef.current = true;
+    setIsDeleting(true);
+
+    try {
+      const success = await deleteClass(selectedClassId, currentUser.id);
+
+      if (!success) {
+        toast.error("Failed to delete class");
+        return;
+      }
+
+      setSelectedClassId(null);
+      toast.success("Class deleted successfully");
+    } catch (error) {
+      console.error(error);
+      toast.error("Something went wrong");
+    } finally {
+      isDeletingRef.current = false;
+      setIsDeleting(false);
+    }
   };
 
   // Join class
@@ -266,12 +281,15 @@ const Classes = () => {
       {/* Delete confirmation modal */}
       {selectedClassId && (
         <ConfirmModal
+          type="delete"
+          confirmButtonText="Delete"
           title="Delete Class"
           message="Are you sure you want to delete this class? This action cannot be undone."
           onCancel={() => {
             setSelectedClassId(null);
           }}
           onConfirm={handleConfirmDelete}
+          isLoading={isDeleting}
         />
       )}
     </>

@@ -35,76 +35,77 @@ const AnnouncementModal = ({
 
   const isEditing = editingAnnouncementId !== null;
 
-return (
-  <div className="modal modal-open bg-black/30 backdrop-blur-xs p-3 sm:p-4">
-    <div className="modal-box w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-xl">
-      {/* Header */}
-      <div className="mb-2">
-        <h2 className="text-lg font-bold text-slate-900 text-center">
-          {isEditing ? "Edit Announcement" : "Create Announcement"}
-        </h2>
+  return (
+    <div className="modal modal-open bg-black/30 backdrop-blur-xs p-3 sm:p-4">
+      <div className="modal-box w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-xl">
+        {/* Header */}
+        <div className="mb-2">
+          <h2 className="text-lg font-bold text-slate-900 text-center">
+            {isEditing ? "Edit Announcement" : "Create Announcement"}
+          </h2>
+        </div>
+
+        <p className="text-sm text-slate-500">
+          Share an important update with students and teachers.
+        </p>
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+          <InputField
+            label="Title"
+            type="text"
+            name="title"
+            value={formData.title}
+            setFormData={setFormData}
+            placeholder="Enter announcement title"
+            error={errors.title}
+          />
+
+          <TextArea
+            label="Message"
+            name="message"
+            value={formData.message}
+            setFormData={setFormData}
+            placeholder="Write your announcement..."
+            rows={5}
+            error={errors.message}
+          />
+
+          {/* Actions */}
+          <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              disabled={isLoading}
+              onClick={onClose}
+              className="btn w-full sm:w-auto bg-white rounded-xl border-slate-200 text-slate-700 transition-all duration-200 hover:bg-slate-200 active:scale-95"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              disabled={isLoading}
+              className={`btn w-full sm:w-auto border-none rounded-xl text-white transition-all duration-200 active:scale-95 ${
+                isEditing
+                  ? "bg-orange-500 hover:bg-orange-600"
+                  : "bg-teal-600 hover:bg-teal-700"
+              }`}
+            >
+              {isLoading ? (
+                <span className="loading loading-spinner loading-sm" />
+              ) : (
+                <FiPlus size={17} />
+              )}
+              {isEditing ? "Update Announcement" : "Publish Announcement"}
+            </button>
+          </div>
+        </form>
       </div>
 
-      <p className="text-sm text-slate-500">
-        Share an important update with students and teachers.
-      </p>
-
-      {/* Form */}
-      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-        <InputField
-          label="Title"
-          type="text"
-          name="title"
-          value={formData.title}
-          setFormData={setFormData}
-          placeholder="Enter announcement title"
-          error={errors.title}
-        />
-
-        <TextArea
-          label="Message"
-          name="message"
-          value={formData.message}
-          setFormData={setFormData}
-          placeholder="Write your announcement..."
-          rows={5}
-          error={errors.message}
-        />
-
-        {/* Actions */}
-        <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="btn w-full sm:w-auto bg-white rounded-xl border-slate-200 text-slate-700 transition-all duration-200 hover:bg-slate-200 active:scale-95"
-          >
-            Cancel
-          </button>
-
-          <button
-            type="submit"
-            disabled={isLoading}
-            className={`btn w-full sm:w-auto border-none rounded-xl text-white transition-all duration-200 active:scale-95 ${
-              isEditing
-                ? "bg-orange-500 hover:bg-orange-600"
-                : "bg-teal-600 hover:bg-teal-700"
-            }`}
-          >
-            {isLoading ? (
-              <span className="loading loading-spinner loading-sm" />
-            ) : (
-              <FiPlus size={17} />
-            )}
-            {isEditing ? "Update Announcement" : "Publish Announcement"}
-          </button>
-        </div>
-      </form>
+      {/* Backdrop */}
+      <div className="modal-backdrop" onClick={onClose} />
     </div>
-
-    {/* Backdrop */}
-    <div className="modal-backdrop" onClick={onClose} />
-  </div>
-);
+  );
 };
 
 export default AnnouncementModal;

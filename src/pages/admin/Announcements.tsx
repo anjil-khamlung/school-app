@@ -267,6 +267,8 @@ const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
       {/* confirm delete  */}
       {selectedAnnouncementId && (
         <ConfirmModal
+          type="delete"
+          confirmButtonText="Delete"
           title="Delete announcement?"
           message="Are you sure you want to delete this announcement? This action cannot be undone."
           onCancel={() => {

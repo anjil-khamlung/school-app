@@ -234,6 +234,7 @@ const availableTimeOptions = time.filter(
               <div className="modal-action">
                 <button
                   type="button"
+                  disabled={isLoading}
                   onClick={closeModal}
                   className="btn  bg-white rounded-xl border-slate-200 text-slate-700 transition-all duration-200  active:scale-95 hover:scale-105  hover:bg-slate-200"
                 >

@@ -456,6 +456,7 @@ const AssignmentModal = ({
             <div className="modal-action">
               <button
                 type="button"
+                disabled={isLoading}
                 onClick={closeModal}
                 className="btn  bg-white rounded-xl border-slate-200 text-slate-700 transition-all duration-200  hover:scale-105 active:scale-95 hover:bg-slate-200"
               >
