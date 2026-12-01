@@ -57,7 +57,7 @@ export interface AssignmentQuestion {
 }
 
 export interface AssignmentAnswer {
-  id: string;
+  id?: string;
   questionId: string;
   answer: string | null;
   marksObtained: number | null;

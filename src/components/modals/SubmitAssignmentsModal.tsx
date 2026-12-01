@@ -5,11 +5,12 @@ import type {
   AssignmentQuestion,
   SubmittedAssignment,
 } from "../../type/AssignmentType";
+import QuestionAnswerCard from "../cards/QuestionAnswerCard";
 
 interface GradeAssignmentModalProps {
   submission: SubmittedAssignment;
   onCancel: () => void;
-  onGrade: (questionMarks: Record<string, number | string>) => Promise<boolean>;
+  onGrade: (questionMarks: Record<string, string>) => Promise<boolean>;
   assignmentQuestions: AssignmentQuestion[];
   assignmentAnswers: AssignmentAnswer[];
   isLoading: boolean;
@@ -23,9 +24,7 @@ const GradeAssignmentModal = ({
   assignmentAnswers,
   isLoading,
 }: GradeAssignmentModalProps) => {
-  const [questionMarks, setQuestionMarks] = useState<
-    Record<string, number | string>
-  >({});
+  const [questionMarks, setQuestionMarks] = useState<Record<string, string>>({});
 
   const isGraded =
     submission.obtainedMarks !== null && submission.obtainedMarks !== undefined;
@@ -119,77 +118,14 @@ const GradeAssignmentModal = ({
         </div>
 
         {/* Questions and student answers */}
-        <div className="mt-6 max-h-[60vh] space-y-4 overflow-y-auto">
-          {assignmentQuestions
-            .slice()
-            .sort((a, b) => (a.questionNumber ?? 0) - (b.questionNumber ?? 0))
-            .map((item) => {
-              const answer = assignmentAnswers.find(
-                (itemAnswer) => itemAnswer.questionId === item.id,
-              );
-
-              return (
-                <div
-                  key={item.id}
-                  className="rounded-2xl border border-slate-200 bg-slate-50 p-5"
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex gap-3">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-sm font-semibold text-teal-700">
-                        {item.questionNumber}
-                      </span>
-
-                      <p className="font-medium leading-6 text-slate-800">
-                        {item.question}
-                      </p>
-                    </div>
-
-                    <span className="shrink-0 text-xs font-medium text-slate-500">
-                      {item.marks} marks
-                    </span>
-                  </div>
-
-                  {/* Student answer */}
-                  <div className="mt-2 rounded-xl bg-white px-4 py-2">
-                    <p className="mb-1 text-xs font-medium uppercase tracking-wide text-slate-400">
-                      Answer
-                    </p>
-
-                    <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
-                      {answer?.answer || "No answer provided"}
-                    </p>
-                  </div>
-
-                  {/* Marks input */}
-                  <div className="mt-4 flex items-center justify-between">
-                    <span className="text-sm ml-2 font-medium text-slate-600">
-                      Marks obtained
-                    </span>
-
-                    {isGraded ? (
-                      <span className="rounded-lg bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-700">
-                        {answer?.marksObtained ?? 0} / {item.marks}
-                      </span>
-                    ) : (
-                      <input
-                        type="number"
-                        min={0}
-                        max={item.marks}
-                        value={questionMarks[item.id ?? ""] ?? ""}
-                        onChange={(e) =>
-                          setQuestionMarks((prev) => ({
-                            ...prev,
-                            [item.id ?? ""]: e.target.value,
-                          }))
-                        }
-                        className="w-20 rounded-lg border border-slate-200 bg-white px-3 py-2 text-center text-sm outline-none focus:border-teal-500 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                      />
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-        </div>
+        <QuestionAnswerCard
+          questions={assignmentQuestions}
+          mode="teacher"
+          assignmentAnswers={assignmentAnswers}
+          questionMarks={questionMarks}
+          setQuestionMarks={setQuestionMarks}
+          isGraded={isGraded}
+        />
 
         {/* Footer */}
         <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

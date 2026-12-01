@@ -9,6 +9,7 @@ import { useSchoolStore } from "../store/useSchoolStore";
 import { toast } from "react-toastify";
 import ConfirmModal from "../components/modals/ConfirmModal";
 import DetailsCard from "../components/cards/DetailsCard";
+import QuestionAnswerCard from "../components/cards/QuestionAnswerCard";
 
 const AssignmentDetails = () => {
   const { assignmentId } = useParams();
@@ -250,54 +251,35 @@ const AssignmentDetails = () => {
             Questions ({questions.length})
           </h2>
 
-          <div className="mt-5 max-h-[60vh] space-y-4 overflow-y-auto pr-1">
-            {questions.map((q, index) => (
-              <div
-                key={q.id ?? index}
-                className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm"
-              >
-                {/* Question header */}
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-sm font-semibold text-teal-700">
-                      {index + 1}
+          {isStudent ? (
+            <QuestionAnswerCard
+              questions={questions}
+              mode="student"
+              answers={answers}
+              setAnswers={setAnswers}
+              isSubmitted={isSubmitted}
+              isPastDueDate={isPastDueDate}
+            />
+          ) : (
+            <div className="mt-5 max-h-[60vh] space-y-4 overflow-y-auto pr-1">
+              {questions.map((q, index) => (
+                <div
+                  key={q.id ?? index}
+                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="font-semibold text-slate-800">
+                      Q{index + 1}. {q.question}
+                    </h3>
+
+                    <span className="shrink-0 rounded-lg bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">
+                      {q.marks} marks
                     </span>
-
-                    <p className="min-w-0 wrap-break-word pt-1 font-medium leading-6 text-slate-800">
-                      {q.question}
-                    </p>
                   </div>
-
-                  {/* Marks */}
-                  <span className="shrink-0 rounded-lg bg-slate-100 px-3 py-2 text-xs font-medium text-slate-600">
-                    {q.marks} marks
-                  </span>
                 </div>
-                {/* Answer - Only for students who haven't submitted and are before deadline */}
-                {isStudent && (
-                  <div className="mt-4">
-                    <label className="mb-2 block text-sm font-medium text-slate-600">
-                      Your answer
-                    </label>
-
-                    <textarea
-                      value={answers?.[q.id ?? ""] ?? ""}
-                      onChange={(e) =>
-                        setAnswers((prev) => ({
-                          ...prev,
-                          [q.id ?? ""]: e.target.value,
-                        }))
-                      }
-                      disabled={isSubmitted || isPastDueDate}
-                      placeholder="Write your answer here..."
-                      rows={2}
-                      className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-500/10"
-                    />
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
 
           {isStudent && (
             <div className="mt-5 flex justify-end">
@@ -340,7 +322,7 @@ const AssignmentDetails = () => {
           )}
         </div>
       </div>
-      
+
       {/* Confirm modal for submission confirmation */}
       {showConfirmModal && (
         <ConfirmModal
