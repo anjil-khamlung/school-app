@@ -84,26 +84,26 @@ const ClassModal = ({
   }, [getClass, getSubjects, getClasses]);
 
   // filter subjects
-const availableSubjectOptions = subjectOptions.filter(
-  (subject) =>
-    !classes.some(
-      (item) =>
-        item.id !== editingClassId &&
-        item.classId === formData.classId &&
-        item.subjectId === subject.value,
-    ),
-);
+  const availableSubjectOptions = subjectOptions.filter(
+    (subject) =>
+      !classes.some(
+        (item) =>
+          item.id !== editingClassId &&
+          item.classId === formData.classId &&
+          item.subjectId === subject.value,
+      ),
+  );
 
   // Filter time
-const availableTimeOptions = time.filter(
-  (time) =>
-    !classes.some(
-      (item) =>
-        item.id !== editingClassId &&
-        item.classId === formData.classId &&
-        item.time === time,
-    ),
-);
+  const availableTimeOptions = time.filter(
+    (time) =>
+      !classes.some(
+        (item) =>
+          item.id !== editingClassId &&
+          item.classId === formData.classId &&
+          item.time === time,
+      ),
+  );
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -125,6 +125,25 @@ const availableTimeOptions = time.filter(
     try {
       // EDIT
       if (editingClassId !== null) {
+        // Find the original class
+        const originalClass = classes.find(
+          (cls) => cls.id === editingClassId,
+        );
+
+        // Check whether any field has changed
+        const hasChanges =
+          originalClass &&
+          (originalClass.classId !== formData.classId ||
+            originalClass.subjectId !== formData.subjectId ||
+            originalClass.time !== formData.time);
+
+        // Stop if no changes were made
+        if (!hasChanges) {
+          toast.info("No changes were made");
+          closeModal();
+          return;
+        }
+
         const success = await updateClass(editingClassId, {
           classId: formData.classId,
           subjectId: formData.subjectId,

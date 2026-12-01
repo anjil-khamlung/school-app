@@ -87,8 +87,6 @@ const Assignments = () => {
   const [isDeleting, setIsDeleting] = useState(false);
   const isDeletingRef = useRef(false);
 
-  const isEditing = useRef(false);
-
   const navigate = useNavigate();
 
   const loadData = async () => {
@@ -187,7 +185,7 @@ const Assignments = () => {
           joinedClassSubjectIds.has(assignment.classSubjectId),
         )
       : assignments;
-  
+
   const totalAvailableAssignments = visibleAssignments.filter(
     (assignment) => new Date(assignment.dueDate) >= new Date(),
   ).length;
@@ -212,24 +210,15 @@ const Assignments = () => {
 
   //Edit assignment
   const handleEdit = async (assignmentId: string) => {
-    // Prevent multiple edit clicks
-    if (isEditing.current) return;
-
-    isEditing.current = true;
-
     const hasSubmissions = await checkAssignmentSubmissions(assignmentId);
 
     if (hasSubmissions === null) {
-      isEditing.current = false;
       return;
     }
 
     if (hasSubmissions) {
       toast.error("Cannot edit because students have submitted assignments.", {
-        autoClose: 2000,
-        onClose: () => {
-          isEditing.current = false;
-        },
+        toastId: "edit-assignment-submitted",
       });
 
       return;
@@ -240,7 +229,6 @@ const Assignments = () => {
     );
 
     if (!selectedAssignment) {
-      isEditing.current = false;
       return;
     }
 
@@ -267,13 +255,12 @@ const Assignments = () => {
 
     // Open modal
     setIsAssignmentModalOpen(true);
-
-    isEditing.current = false;
   };
 
   //delete assignment
   const handleconfirmDelete = async () => {
-    if (isDeletingRef.current || selectedAssignmentId === null || !currentUser) return;
+    if (isDeletingRef.current || selectedAssignmentId === null || !currentUser)
+      return;
 
     isDeletingRef.current = true;
     setIsDeleting(true);
@@ -282,12 +269,12 @@ const Assignments = () => {
       const success = await deleteAssignment(
         selectedAssignmentId,
         currentUser.id,
-    );
+      );
 
-    if (!success) {
-      toast.error("Failed to Delete Assignment");
-      return;
-    }
+      if (!success) {
+        toast.error("Failed to Delete Assignment");
+        return;
+      }
 
       setSelectedAssignmentId(null);
       toast.success("Assignment deleted successfully");
@@ -365,6 +352,7 @@ const Assignments = () => {
           questions={questions}
           setQuestions={setQuestions}
           initialQuestions={initialQuestions}
+          assignments={assignments}
         />
 
         {/* Statistics */}

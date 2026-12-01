@@ -44,19 +44,19 @@ const Announcements = () => {
 
   const [formData, setFormData] = useState(initial);
 
-const  closeModal = () => {
+  const closeModal = () => {
     setIsAnnouncementModalOpen(false);
     setEditingAnnouncementId(null);
     setFormData(initial);
     setErrors({});
-  }
+  };
 
   //fetch announcements
   useEffect(() => {
     setLoading(true);
     const loadData = async () => {
       try {
-       await getAnnouncements();
+        await getAnnouncements();
       } catch (error) {
         console.log(error);
       } finally {
@@ -66,66 +66,85 @@ const  closeModal = () => {
     loadData();
   }, [getAnnouncements]);
 
-const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-  e.preventDefault();
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
 
-  // Validation
-  const validationErrors = validateAnnouncement(formData);
-  setErrors(validationErrors);
+    // Validation
+    const validationErrors = validateAnnouncement(formData);
+    setErrors(validationErrors);
 
-  if (Object.keys(validationErrors).length > 0) return;
+    if (Object.keys(validationErrors).length > 0) return;
 
-  // Prevent rapid clicks
-  if (isSubmitting.current) return;
+    // Prevent rapid clicks
+    if (isSubmitting.current) return;
 
-  isSubmitting.current = true;
-  setIsLoading(true);
+    isSubmitting.current = true;
+    setIsLoading(true);
 
-  try {
-    let success: boolean;
+    try {
+      let success: boolean;
 
-    if (editingAnnouncementId !== null) {
-      // EDIT
-      success = await updateAnnouncement(editingAnnouncementId, {
-        title: formData.title,
-        message: formData.message,
-      });
+      if (editingAnnouncementId !== null) {
+        // Find the original announcement
+        const originalAnnouncement = announcements.find(
+          (item) => item.id === editingAnnouncementId,
+        );
 
-      if (!success) {
-        toast.error("Failed to update announcement");
-        return;
+        if (!originalAnnouncement) return;
+
+        // Check whether any field has changed
+        const hasChanges =
+          originalAnnouncement.title !== formData.title.trim() ||
+          originalAnnouncement.message !== formData.message.trim();
+
+        // Stop if nothing has changed
+        if (!hasChanges) {
+          toast.info("No changes were made");
+          closeModal();
+          return;
+        }
+
+        // EDIT
+        success = await updateAnnouncement(editingAnnouncementId, {
+          title: formData.title,
+          message: formData.message,
+        });
+
+        if (!success) {
+          toast.error("Failed to update announcement");
+          return;
+        }
+
+        toast.success("Announcement updated successfully");
+      } else {
+        // CREATE
+        const newAnnouncement: CreateAnnouncement = {
+          title: formData.title,
+          message: formData.message,
+          createdBy: currentUser!.name,
+          date: new Date(),
+        };
+
+        success = await addAnnouncement(newAnnouncement);
+
+        if (!success) {
+          toast.error("Failed to add announcement");
+          return;
+        }
+
+        toast.success("Announcement created successfully");
       }
 
-      toast.success("Announcement updated successfully");
-    } else {
-      // CREATE
-      const newAnnouncement: CreateAnnouncement = {
-        title: formData.title,
-        message: formData.message,
-        createdBy: currentUser!.name,
-        date: new Date(),
-      };
-
-      success = await addAnnouncement(newAnnouncement);
-
-      if (!success) {
-        toast.error("Failed to add announcement");
-        return;
-      }
-
-      toast.success("Announcement created successfully");
+      // Common reset after successful create or edit
+      closeModal();
+    } catch (error) {
+      console.error(error);
+      toast.error("Something went wrong");
+    } finally {
+      isSubmitting.current = false;
+      setIsLoading(false);
     }
-
-    // Common reset after successful create or edit
-    closeModal();
-  } catch (error) {
-    console.error(error);
-    toast.error("Something went wrong");
-  } finally {
-    isSubmitting.current = false;
-    setIsLoading(false);
-  }
-};
+  };
 
   // edit announcement
   const handleEdit = (announcementId: string) => {

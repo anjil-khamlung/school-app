@@ -3,6 +3,7 @@ import InputField from "../inputs/InputField";
 import SelectField from "../inputs/SelectField";
 import TextArea from "../inputs/TextArea";
 import type {
+  Assignment,
   AssignmentFormData,
   AssignmentFormErrors,
   AssignmentQuestion,
@@ -28,6 +29,7 @@ interface AssignmentModalProps {
   initialQuestions: AssignmentQuestion;
   isAssignmentModalOpen: boolean;
   setIsAssignmentModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  assignments: Assignment[];
 }
 
 const AssignmentModal = ({
@@ -44,6 +46,7 @@ const AssignmentModal = ({
   initialQuestions,
   isAssignmentModalOpen,
   setIsAssignmentModalOpen,
+  assignments,
 }: AssignmentModalProps) => {
   const {
     updateAssignment,
@@ -178,24 +181,68 @@ const AssignmentModal = ({
     try {
       let assignmentId = editingAssignmentId;
 
-      //  EDIT
+      // EDIT
       if (editingAssignmentId !== null) {
-        const success = await updateAssignment(editingAssignmentId, {
-          title: formData.title,
-          classSubjectId: selectedClass.id,
-          dueDate: formData.dueDate,
-          description: formData.description,
-        });
+        // Find original assignment
+        const originalAssignment = assignments.find(
+          (item) => item.id === editingAssignmentId,
+        );
 
-        if (!success) {
-          toast.error("Failed to update assignment");
-          return;
-        }
-
-        // Find deleted questions
+        // Get original questions from database
         const existingQuestions =
           await getAssignmentQuestions(editingAssignmentId);
 
+        if (!originalAssignment) {
+          toast.error("Assignment not found");
+          return;
+        }
+
+        // Check whether assignment details changed
+        const assignmentChanged =
+          originalAssignment.title !== formData.title ||
+          originalAssignment.classSubjectId !== selectedClass.id ||
+          originalAssignment.dueDate !== formData.dueDate ||
+          originalAssignment.description !== formData.description;
+
+        // Check whether questions were added, deleted, or edited
+        const questionsChanged =
+          existingQuestions.length !== questions.length ||
+          questions.some((item) => {
+            // New question
+            if (!item.id) return true;
+
+            const original = existingQuestions.find((q) => q.id === item.id);
+
+            return (
+              !original ||
+              original.question !== item.question ||
+              Number(original.marks) !== Number(item.marks)
+            );
+          });
+
+        // Stop if nothing changed
+        if (!assignmentChanged && !questionsChanged) {
+          toast.info("No changes were made");
+          closeModal();
+          return;
+        }
+
+        // Update assignment details only if changed
+        if (assignmentChanged) {
+          const success = await updateAssignment(editingAssignmentId, {
+            title: formData.title,
+            classSubjectId: selectedClass.id,
+            dueDate: formData.dueDate,
+            description: formData.description,
+          });
+
+          if (!success) {
+            toast.error("Failed to update assignment");
+            return;
+          }
+        }
+
+        // Delete removed questions
         const remainingIds = questions.map((item) => item.id).filter(Boolean);
 
         const deletedQuestions = existingQuestions.filter(
@@ -203,13 +250,54 @@ const AssignmentModal = ({
         );
 
         for (const item of deletedQuestions) {
-          if (!item.id) continue;
+          if (!item.id) {
+            continue;
+          }
 
           const success = await deleteAssignmentQuestion(item.id);
 
           if (!success) {
             toast.error("Failed to delete question");
             return;
+          }
+        }
+
+        // Add new questions or update changed questions
+        for (const [index, item] of questions.entries()) {
+          if (item.id) {
+            // Find original question
+            const original = existingQuestions.find((q) => q.id === item.id);
+
+            // Update only if question or marks changed
+            if (
+              original &&
+              (original.question !== item.question ||
+                Number(original.marks) !== Number(item.marks))
+            ) {
+              const success = await updateAssignmentQuestion(
+                item.id,
+                item.question,
+                Number(item.marks),
+              );
+
+              if (!success) {
+                toast.error("Failed to update question");
+                return;
+              }
+            }
+          } else {
+            // Add new question
+            const success = await addAssignmentQuestions(
+              editingAssignmentId,
+              item.question,
+              item.marks,
+              index + 1,
+            );
+
+            if (!success) {
+              toast.error("Failed to add question");
+              return;
+            }
           }
         }
       } else {
@@ -458,14 +546,15 @@ const AssignmentModal = ({
                 type="button"
                 disabled={isLoading}
                 onClick={closeModal}
-                className="btn  bg-white rounded-xl border-slate-200 text-slate-700 transition-all duration-200  hover:scale-105 active:scale-95 hover:bg-slate-200"
+                className="btn  bg-white rounded-xl border-slate-200 text-slate-700 transition-all duration-200  disabled:opacity-50 hover:scale-105 active:scale-95 hover:bg-slate-200"
               >
                 Cancel
               </button>
 
               <button
                 type="submit"
-                className="btn rounded-xl border-none bg-teal-600 text-white transition-all duration-200 hover:scale-105 hover:bg-teal-700 active:scale-95"
+                disabled={isLoading}
+                className="btn rounded-xl border-none bg-teal-600 text-white transition-all duration-200 disabled:opacity-50 hover:scale-105 hover:bg-teal-700 active:scale-95"
               >
                 {isLoading ? (
                   <span className="loading loading-spinner  loading-sm "></span>

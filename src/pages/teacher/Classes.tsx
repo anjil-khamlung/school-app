@@ -26,7 +26,6 @@ const Classes = () => {
   };
   const [formData, setFormData] = useState(initial);
 
-  const isEditing = useRef(false);
   const isDeletingRef = useRef(false);
 
 
@@ -85,14 +84,10 @@ const Classes = () => {
   //Edit class
   const handleEdit = (classId: string) => {
     // Prevent multiple edit clicks
-    if (isEditing.current) return;
-
-    isEditing.current = true;
 
     const selectedClass = classes.find((item) => item.id === classId);
 
     if (!selectedClass) {
-      isEditing.current = false;
       return;
     }
 
@@ -101,10 +96,7 @@ const Classes = () => {
       toast.error(
         "Cannot edit this class because students have already joined.",
         {
-          autoClose: 3000,
-          onClose: () => {
-            isEditing.current = false;
-          },
+       toastId: "edit-class-joined",
         },
       );
 
@@ -124,7 +116,6 @@ const Classes = () => {
     // Open modal
     setIsClassModalOpen(true);
 
-    isEditing.current = false;
   };
 
   // Delete the selected class and prevent duplicate delete requests

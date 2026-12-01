@@ -352,6 +352,9 @@ const AssignmentDetails = () => {
                     ) {
                       toast.error(
                         "Please answer all questions before submitting",
+                        {
+                          toastId: "incomplete-answers",
+                        }
                       );
                       return;
                     }

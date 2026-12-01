@@ -67,7 +67,7 @@ const AnnouncementModal = ({
             value={formData.message}
             setFormData={setFormData}
             placeholder="Write your announcement..."
-            rows={5}
+            rows={6}
             error={errors.message}
           />
 
@@ -77,7 +77,7 @@ const AnnouncementModal = ({
               type="button"
               disabled={isLoading}
               onClick={onClose}
-              className="btn w-full sm:w-auto bg-white rounded-xl border-slate-200 text-slate-700 transition-all duration-200 hover:bg-slate-200 active:scale-95"
+              className="btn w-full sm:w-auto bg-white rounded-xl border-slate-200 text-slate-700 transition-all duration-200 hover:bg-slate-200 hover:scale-105 active:scale-95 disabled:opacity-50"
             >
               Cancel
             </button>
@@ -85,18 +85,14 @@ const AnnouncementModal = ({
             <button
               type="submit"
               disabled={isLoading}
-              className={`btn w-full sm:w-auto border-none rounded-xl text-white transition-all duration-200 active:scale-95 ${
-                isEditing
-                  ? "bg-orange-500 hover:bg-orange-600"
-                  : "bg-teal-600 hover:bg-teal-700"
-              }`}
+              className="btn w-full sm:w-auto border-none rounded-xl text-white transition-all duration-200 hover:scale-105 active:scale-95  bg-teal-600 hover:bg-teal-700 disabled:opacity-50"
             >
               {isLoading ? (
                 <span className="loading loading-spinner loading-sm" />
               ) : (
                 <FiPlus size={17} />
               )}
-              {isEditing ? "Update Announcement" : "Publish Announcement"}
+              {isEditing ? "Save Changes" : "Create"}
             </button>
           </div>
         </form>

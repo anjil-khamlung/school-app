@@ -86,7 +86,7 @@ const ClassCard = ({
             onClick={() => handleEdit(item.id)}
             className="btn min-w-0 flex-1  rounded-xl border-none bg-orange-50 text-orange-600 transition-all duration-200 hover:scale-105 active:scale-95 hover:bg-orange-200"
           >
-            <FiEdit2 size={16} />
+            <FiEdit2 size={16} className="shrink-0" />
             Edit
           </button>
 
@@ -95,7 +95,7 @@ const ClassCard = ({
             onClick={() => handleDelete(item.id)}
             className="btn min-w-0 flex-1 border-none rounded-xl bg-red-50  text-red-600 transition-all duration-200 hover:scale-105 active:scale-95 hover:bg-red-200 "
           >
-            <FiTrash2 size={16} />
+            <FiTrash2 size={16} className="shrink-0"  />
             Delete
           </button>
         </div>

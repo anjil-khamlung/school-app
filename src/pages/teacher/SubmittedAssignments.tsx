@@ -179,8 +179,7 @@ const SubmittedAssignments = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedSubmission(submission)}
-                  className="shrink-0 rounded-lg bg-teal-50 p-2"
-                  aria-label="View submission"
+                  className="shrink-0 rounded-lg bg-teal-50 p-2 cursor-pointer"
                 >
                   <FiFileText className="text-xl text-teal-600" />
                 </button>
@@ -208,7 +207,6 @@ const SubmittedAssignments = () => {
       {/* View submission modal */}
       {selectedSubmission && (
         <SubmitAssignmentModal
-          mode="view"
           isLoading={isLoading}
           submission={selectedSubmission}
           assignmentQuestions={selectedSubmission.assignmentQuestions}

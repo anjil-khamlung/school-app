@@ -86,7 +86,9 @@ const AssignmentCard = ({
         (question) => !question.id || !answers[question.id]?.trim(),
       )
     ) {
-      toast.error("Please answer all questions before submitting");
+      toast.error("Please answer all questions before submitting", {
+        toastId: "incomplete-answers",
+      });
       return;
     }
 
