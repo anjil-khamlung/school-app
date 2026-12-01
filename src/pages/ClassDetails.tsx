@@ -9,6 +9,7 @@ import {
 import { useUsers } from "../store/useUsers";
 import { useClasses } from "../store/useClasses";
 import BackLink from "../components/BackLink";
+import DetailsCard from "../components/cards/DetailsCard";
 
 const ClassDetails = () => {
   const { classId } = useParams();
@@ -44,57 +45,34 @@ const ClassDetails = () => {
     <div className="mx-auto max-w-4xl p-6 xl:p-8">
       <BackLink text="Back to classes" />
 
-      {/* Header */}
-      <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:p-8">
-        <div className="flex items-start gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
-            <FiBookOpen size={26} />
-          </div>
-
-          <div className="min-w-0">
-            <h1 className="text-2xl font-bold text-slate-900">
-              {item.class?.className}
-            </h1>
-            <p className="mt-1 text-sm text-teal-500">
-              {item.subject?.subjectName}
-            </p>
-          </div>
-        </div>
-
-        {/* Info */}
-        <div className="mt-6 grid gap-4 border-t border-slate-100 pt-6 sm:grid-cols-3">
-          <div className="flex items-center gap-3">
-            <FiUser size={18} className="text-orange-500" />
-            <div>
-              <p className="text-xs text-slate-400">Teacher</p>
-              <p className="text-sm font-semibold text-slate-700">
-                {teacher?.name || "Teacher not assigned"}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <FiClock size={18} className="text-orange-500" />
-            <div>
-              <p className="text-xs text-slate-400">Time</p>
-              <p className="text-sm font-semibold text-slate-700">
-                {item.time}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <FiUsers size={18} className="text-teal-500" />
-            <div>
-              <p className="text-xs text-slate-400">Enrolled</p>
-              <p className="text-sm font-semibold text-slate-700">
-                {students.length}{" "}
-                {students.length === 1 ? "student" : "students"}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* Header  */}
+      <DetailsCard
+        icon={<FiBookOpen size={26} />}
+        title={item.class?.className || "Unknown Class"}
+        subtitle={item.subject?.subjectName || "Unknown Subject"}
+        info={[
+          {
+            icon: <FiUser size={18} />,
+            label: "Teacher",
+            value: teacher?.name || "Teacher not assigned",
+            color: "text-orange-500",
+          },
+          {
+            icon: <FiClock size={18} />,
+            label: "Time",
+            value: item.time,
+            color: "text-orange-500",
+          },
+          {
+            icon: <FiUsers size={18} />,
+            label: "Enrolled",
+            value: `${students.length} ${
+              students.length === 1 ? "student" : "students"
+            }`,
+            color: "text-teal-500",
+          },
+        ]}
+      />
 
       {/* Students */}
       <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:p-8">

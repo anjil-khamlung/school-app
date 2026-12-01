@@ -162,7 +162,7 @@ const GradeAssignmentModal = ({
 
                   {/* Marks input */}
                   <div className="mt-4 flex items-center justify-between">
-                    <span className="text-sm font-medium text-slate-600">
+                    <span className="text-sm ml-2 font-medium text-slate-600">
                       Marks obtained
                     </span>
 
@@ -194,7 +194,7 @@ const GradeAssignmentModal = ({
         {/* Footer */}
         <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           {/* Student information */}
-          <div className="flex flex-col gap-2 text-sm text-slate-500 sm:flex-row sm:gap-5">
+          <div className="flex flex-col gap-2 ml-2 text-sm text-slate-500 sm:flex-row sm:gap-5">
             <p>
               <span className="font-medium text-slate-700">Student:</span>{" "}
               {submission.studentName}

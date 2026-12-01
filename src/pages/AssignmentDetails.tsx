@@ -8,6 +8,7 @@ import { useSchoolStore } from "../store/useSchoolStore";
 
 import { toast } from "react-toastify";
 import ConfirmModal from "../components/modals/ConfirmModal";
+import DetailsCard from "../components/cards/DetailsCard";
 
 const AssignmentDetails = () => {
   const { assignmentId } = useParams();
@@ -209,71 +210,40 @@ const AssignmentDetails = () => {
         <BackLink text="Back to assignments" />
 
         {/* Header */}
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:p-8">
-          <div className="flex items-start gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
-              <FiFileText size={26} />
-            </div>
-
-            <div className="min-w-0">
-              <h1 className="text-2xl font-bold text-slate-900">
-                {assignment.title}
-              </h1>
-              <p className="mt-1 text-sm font-medium text-teal-600">
-                {selectedClass?.subject?.subjectName || "Unknown Subject"}
-                {" • "}
-                {selectedClass?.class?.className || "Unknown Class"}
-              </p>
-            </div>
-          </div>
-
-          {assignment.description && (
-            <p className="mt-5 text-sm leading-6 text-slate-600">
-              {assignment.description}
-            </p>
-          )}
-
-          {/* Info */}
-          <div className="mt-6 grid gap-4 border-t border-slate-100 pt-6 sm:grid-cols-3">
-            <div className="flex items-center gap-3">
-              <FiUser size={18} className="text-teal-500" />
-              <div>
-                <p className="text-xs text-slate-400">Teacher</p>
-                <p className="text-sm font-semibold text-slate-700">
-                  {assignment.users?.name || "Unknown"}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <FiCalendar size={18} className="text-orange-500" />
-              <div>
-                <p className="text-xs text-slate-400">Due date</p>
-                <p className="text-sm font-semibold text-slate-700">
-                  {dueDate.toLocaleDateString()}
-                </p>
-                <p
-                  className={`text-xs font-medium ${
-                    isPastDueDate ? "text-red-500" : "text-emerald-600"
-                  }`}
-                >
-                  {isPastDueDate ? "Deadline passed" : "Open for submission"}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <FiAward size={18} className="text-teal-500" />
-              <div>
-                <p className="text-xs text-slate-400">Marks</p>
-                <p className="text-sm font-semibold text-slate-700">
-                  Full {assignment.fullMarks ?? 0} • Pass{" "}
-                  {assignment.passMarks ?? 0}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <DetailsCard
+          icon={<FiFileText size={26} />}
+          title={assignment.title}
+          subtitle={`${
+            selectedClass?.subject?.subjectName || "Unknown Subject"
+          } • ${selectedClass?.class?.className || "Unknown Class"}`}
+          description={assignment.description}
+          info={[
+            {
+              icon: <FiUser size={18} />,
+              label: "Teacher",
+              value: assignment.users?.name || "Unknown",
+              color: "text-teal-500",
+            },
+            {
+              icon: <FiCalendar size={18} />,
+              label: "Due date",
+              value: dueDate.toLocaleDateString(),
+              color: "text-orange-500",
+              subText: isPastDueDate
+                ? "Deadline passed"
+                : "Open for submission",
+              subTextColor: isPastDueDate ? "text-red-500" : "text-emerald-600",
+            },
+            {
+              icon: <FiAward size={18} />,
+              label: "Marks",
+              value: `Full ${assignment.fullMarks ?? 0} • Pass ${
+                assignment.passMarks ?? 0
+              }`,
+              color: "text-teal-500",
+            },
+          ]}
+        />
 
         <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-3 sm:p-6 shadow-sm">
           <h2 className="text-lg font-bold text-slate-900">
@@ -354,7 +324,7 @@ const AssignmentDetails = () => {
                         "Please answer all questions before submitting",
                         {
                           toastId: "incomplete-answers",
-                        }
+                        },
                       );
                       return;
                     }
@@ -370,6 +340,7 @@ const AssignmentDetails = () => {
           )}
         </div>
       </div>
+      
       {/* Confirm modal for submission confirmation */}
       {showConfirmModal && (
         <ConfirmModal
