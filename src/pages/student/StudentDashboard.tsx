@@ -81,7 +81,11 @@ const StudentDashboard = () => {
         <DashboardList
           title="My Classes"
           description="Your enrolled classes"
-          items={myClasses}
+          items={myClasses.map((item) => ({
+            id: item.id,
+            title: item.class?.className || "Unknown Class",
+            subtitle: item.subject?.subjectName || "Unknown Subject",
+          }))}
           viewAllPath="/student/classes"
           icon={FiBookOpen}
         />
@@ -90,7 +94,11 @@ const StudentDashboard = () => {
         <DashboardList
           title="Recent Assignments"
           description=" Latest assignments"
-          items={recentAssignments}
+          items={recentAssignments.map((item) => ({
+            id: item.id,
+            title: item.title || "Unknown Assignment",
+            subtitle: item.classes?.class?.className || "Unknown Class",
+          }))}
           viewAllPath="/student/assignments"
           icon={FiFileText}
           iconBg="bg-orange-50"
@@ -99,6 +107,6 @@ const StudentDashboard = () => {
       </div>
     </div>
   );
-};;
+};
 
 export default StudentDashboard;

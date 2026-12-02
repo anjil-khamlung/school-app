@@ -10,6 +10,7 @@ import { useUsers } from "../store/useUsers";
 import { useClasses } from "../store/useClasses";
 import BackLink from "../components/BackLink";
 import DetailsCard from "../components/cards/DetailsCard";
+import DashboardList from "../components/DashboardList";
 
 const ClassDetails = () => {
   const { classId } = useParams();
@@ -75,28 +76,17 @@ const ClassDetails = () => {
       />
 
       {/* Students */}
-      <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:p-8">
-        <h2 className="text-lg font-bold text-slate-900">Enrolled Students</h2>
-
-        {students.length === 0 ? (
-          <p className="mt-4 text-sm text-slate-500">
-            No students have joined this class yet.
-          </p>
-        ) : (
-          <ul className="mt-4 divide-y divide-slate-100">
-            {students.map((student) => (
-              <li key={student.id} className="flex items-center gap-3 py-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-teal-50 text-sm font-semibold text-teal-600">
-                  {student.name.charAt(0).toUpperCase()}
-                </div>
-                <span className="text-sm font-medium text-slate-700">
-                  {student.name}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <DashboardList
+        title="Enrolled Students"
+        description="List of students enrolled in this class."
+        items={students.map((student) => ({
+          id: student.id,
+          title: student.name,
+          subtitle: "Student",
+        }))}
+        icon={FiUser}
+      />
+ 
     </div>
   );
 };

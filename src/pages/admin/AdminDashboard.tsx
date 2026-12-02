@@ -93,7 +93,11 @@ const AdminDashboard = () => {
       <DashboardList
         title=" Recently Registered Users"
         description="Users registered in SchoolManagementSystem."
-        items={recentUsers}
+        items={recentUsers.map((user) => ({
+          id: user.id,
+          title: user.name || "Unknown User",
+          subtitle: user.email || "Unknown Email",
+        }))}
         viewAllPath="/admin/students"
         icon={FiUser}
       />

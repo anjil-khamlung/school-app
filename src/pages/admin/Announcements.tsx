@@ -94,8 +94,8 @@ const Announcements = () => {
 
         // Check whether any field has changed
         const hasChanges =
-          originalAnnouncement.title !== formData.title.trim() ||
-          originalAnnouncement.message !== formData.message.trim();
+          originalAnnouncement.title.trim() !== formData.title.trim() ||
+          originalAnnouncement.message.trim() !== formData.message.trim();
 
         // Stop if nothing has changed
         if (!hasChanges) {
@@ -264,21 +264,17 @@ const Announcements = () => {
               </p>
             </div>
           ) : (
-            announcements
-              .filter(
-                (announcement) => announcement.id !== editingAnnouncementId,
-              )
-              .map((announcement) => (
-                <AnnouncementCard
-                  key={announcement.id}
-                  announcement={announcement}
-                  isAdmin={isAdmin}
-                  handleEdit={handleEdit}
-                  handleDeleteClick={(announcementId) => {
-                    setSelectedAnnouncementId(announcementId);
-                  }}
-                />
-              ))
+            announcements.map((announcement) => (
+              <AnnouncementCard
+                key={announcement.id}
+                announcement={announcement}
+                isAdmin={isAdmin}
+                handleEdit={handleEdit}
+                handleDeleteClick={(announcementId) => {
+                  setSelectedAnnouncementId(announcementId);
+                }}
+              />
+            ))
           )}
         </div>
       </div>

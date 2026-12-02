@@ -82,7 +82,11 @@ const TeacherDashboard = () => {
         <DashboardList
           title="My Classes"
           description=" Your scheduled classes."
-          items={myClasses}
+          items={myClasses.map((item) => ({
+            id: item.id,
+            title: item.class?.className || "Unknown Class",
+            subtitle: item.subject?.subjectName || "Unknown Subject",
+          }))}
           viewAllPath="/teacher/classes"
           icon={FiBookOpen}
         />

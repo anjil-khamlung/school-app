@@ -25,7 +25,7 @@ const DetailsCard = ({
   info,
 }: DetailsCardProps) => {
   return (
-    <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:p-8">
+    <div className="mt-6 mb-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:p-8">
       {/* Header */}
       <div className="flex items-start gap-4">
         <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600">

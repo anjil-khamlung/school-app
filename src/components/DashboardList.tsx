@@ -1,20 +1,23 @@
+import type { IconType } from "react-icons";
 import { FiArrowRight } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
-import type {   User } from "../type/type";
-import type { IconType } from "react-icons";
-import type { Assignment } from "../type/AssignmentType";
-import type { Class } from "../type/classType";
 
-interface DashboardListProps{
-    title: string,
-    description: string,
-    items: (User|Class|Assignment)[],
-    viewAllPath: string,
-    icon: IconType,
-    iconBg?: string,
-    iconColor?: string,
-    emptyMessage?: string,
-    
+
+interface DashboardItem {
+  id: string;
+  title: string;
+  subtitle: string;
+}
+
+interface DashboardListProps {
+  title: string;
+  description: string;
+  items: DashboardItem[];
+  viewAllPath?: string;
+  icon: IconType;
+  iconBg?: string;
+  iconColor?: string;
+  emptyMessage?: string;
 }
 
 const DashboardList = ({
@@ -32,7 +35,7 @@ const DashboardList = ({
 
   
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden ">
+    <section className="rounded-2xl  border border-slate-200 bg-white shadow-sm overflow-hidden ">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
         <div>
@@ -41,13 +44,15 @@ const DashboardList = ({
           <p className="mt-1 text-sm text-slate-500">{description}</p>
         </div>
 
-        <button
-          onClick={() => navigate(viewAllPath)}
-          className={`flex cursor-pointer items-center gap-1 text-sm font-semibold transition-all duration-200  hover:scale-105 active:scale-95   ${iconColor} `}
-        >
-          View all
-          <FiArrowRight size={15} />
-        </button>
+        {viewAllPath && (
+          <button
+            onClick={() => navigate(viewAllPath)}
+            className={`flex cursor-pointer items-center gap-1 text-sm font-semibold transition-all duration-200 hover:scale-105 active:scale-95 ${iconColor}`}
+          >
+            View all
+            <FiArrowRight size={15} />
+          </button>
+        )}
       </div>
 
       {/* List */}
@@ -55,8 +60,10 @@ const DashboardList = ({
         {items.slice(0, 4).map((item) => (
           <div
             key={item.id}
-            onClick={() => navigate(viewAllPath)}
-            className="flex cursor-pointer items-center gap-4 px-6 py-5 transition hover:bg-slate-50 "
+            onClick={() => viewAllPath && navigate(viewAllPath)}
+            className={`flex items-center gap-4 px-6 py-5 transition ${
+              viewAllPath ? "cursor-pointer hover:bg-slate-50" : ""
+            }`}
           >
             {/* Icon */}
             <div
@@ -67,28 +74,12 @@ const DashboardList = ({
 
             {/* Content */}
             <div className="min-w-0">
-              <h3 className="font-semibold text-slate-900">
-                {/* If item has title, use item.title; otherwise if it has name,
-                use item.name; otherwise use item.id. */}
-                {"title" in item && ` ${item.title}`}
-                {"subject" in item
-                  ? `${item.subject?.subjectName}`
-                  : "email" in item
-                    ? item.email
-                    : ""}
-
-                {"class" in item && `-${item.class?.className}`}
-              </h3>
-
-              <p className="mt-1 text-sm  text-slate-500">
-                {"users" in item && `${item.users?.name}`}
-                {"teacher" in item && `  ${item.teacher?.name}`}
-              </p>
+              <h3 className="font-semibold text-slate-900">{item.title}</h3>
+              <p className="mt-1 text-sm text-slate-500">{item.subtitle}</p>
             </div>
           </div>
         ))}
 
-        {/* Empty state */}
         {items.length === 0 && (
           <div className="px-6 py-10 text-center text-sm text-slate-500">
             {emptyMessage}
