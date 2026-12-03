@@ -12,9 +12,7 @@ import {
 import { TfiAnnouncement } from "react-icons/tfi";
 import type { SidebarLink } from "../type/type";
 
-
-
-export const adminLinks:SidebarLink[] = [
+export const adminLinks: SidebarLink[] = [
   {
     name: "Overview",
     path: "/admin",
@@ -57,22 +55,21 @@ export const adminLinks:SidebarLink[] = [
   },
 ];
 
-export const teacherLinks:SidebarLink[] = [
+export const teacherLinks: SidebarLink[] = [
   {
     name: "Overview",
     path: "/teacher",
     icon: FiHome,
   },
   {
-    name: " Classes",
-    path: "/teacher/classes",
-    icon: FiBookOpen,
-  },
-
-  {
     name: "Students",
     path: "/teacher/students",
     icon: FiUsers,
+  },
+  {
+    name: " Classes",
+    path: "/teacher/classes",
+    icon: FiBookOpen,
   },
 
   {
@@ -97,11 +94,16 @@ export const teacherLinks:SidebarLink[] = [
   },
 ];
 
-export const studentLinks:SidebarLink[] = [
+export const studentLinks: SidebarLink[] = [
   {
     name: "Overview",
     path: "/student",
     icon: FiHome,
+  },
+  {
+    name: "Students",
+    path: "/student/students",
+    icon: FiUsers,
   },
   {
     name: "My Classes",

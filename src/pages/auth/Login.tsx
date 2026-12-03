@@ -2,13 +2,12 @@ import { useState } from "react";
 import { FiBookOpen, FiMail, FiLock,  } from "react-icons/fi";
 import InputField from "../../components/inputs/InputField";
 import { useSchoolStore } from "../../store/useSchoolStore";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { toast } from "react-toastify";
 import { supabase } from "../../lib/supabase";
 import { validateLogin, type LoginFormErrors } from "../../lib/utils/validateLogin";
 
 const Login = () => {
-  const navigate = useNavigate();
   const { login } = useSchoolStore();
   const[loading,setLoading]=useState(false)
   const [showPassword, setShowPassword] = useState(false);
@@ -66,14 +65,7 @@ const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
 
     toast.success("Login successful");
 
-    // 4. Navigate according to role
-    navigate(
-      foundUser.role === "admin"
-        ? "/admin"
-        : foundUser.role === "teacher"
-          ? "/teacher"
-          : "/student",
-    );
+  //  Navigation already in ProtectedRoute.tsx, so no need to navigate here
   } finally {
     setLoading(false);
   }

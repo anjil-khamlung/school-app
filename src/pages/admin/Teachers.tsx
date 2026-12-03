@@ -1,25 +1,69 @@
 import { FiUsers } from "react-icons/fi";
 import { useSchoolStore } from "../../store/useSchoolStore";
 import SearchInput from "../../components/inputs/SearchInput";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import UsersTable from "../../components/UsersTable";
 import { useUsers } from "../../store/useUsers";
+import { useClasses } from "../../store/useClasses";
 
 const Teachers = () => {
   const { currentUser } = useSchoolStore();
-  const { users } = useUsers();
+  const { classes, getClasses } = useClasses();
+  const { users, getUsers } = useUsers();
 
   const [search, setSearch] = useState("");
 
   const isAdmin = currentUser?.role === "admin";
 
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        await getClasses();
+        await getUsers();
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    loadData();
+  }, [getClasses, getUsers]);
+
+  // Get teachers
   const teachers = users.filter((user) => user.role === "teacher");
 
-  // search
-  const filteredTeachers = teachers.filter((teacher) =>
+  // Search teachers
+  const searchedTeachers = teachers.filter((teacher) =>
     teacher.name.toLowerCase().includes(search.toLowerCase()),
   );
 
+  // Add classes to each teacher
+  const filteredTeachers = searchedTeachers.map((teacher) => {
+    // Get classes belonging to this teacher
+    const teacherClasses = classes.filter(
+      (item) => item.teacherId === teacher.id,
+    );
+
+    // Get class names
+    const classNames = teacherClasses.map((item) => item.class?.className);
+
+    // Remove undefined or empty class names
+    const validClassNames = classNames.filter((name): name is string =>
+      Boolean(name),
+    );
+
+    // Remove duplicate class names
+    const uniqueClassNames = [...new Set(validClassNames)];
+
+    // Sort class names in ascending order
+  const sortedClassNames = uniqueClassNames.sort((a, b) =>
+    a.localeCompare(b, undefined, { numeric: true }),
+  );
+
+    return {
+      ...teacher,
+      classes: sortedClassNames,
+    };
+  });
 
   return (
     <div className="p-2 lg:p-4 ">
@@ -58,9 +102,14 @@ const Teachers = () => {
       />
 
       {/* Teachers */}
-      <UsersTable users={filteredTeachers} totalUsers={teachers.length} />
+      <UsersTable
+        role={currentUser?.role}
+        users={filteredTeachers}
+        totalUsers={teachers.length}
+        forDisplay="teacher"
+      />
     </div>
   );
-};;
+};
 
 export default Teachers;

@@ -5,10 +5,12 @@ import SearchInput from "../components/inputs/SearchInput";
 import UsersTable from "../components/UsersTable";
 import { useUsers } from "../store/useUsers";
 import Loader from "../components/Loader";
+import { useClasses } from "../store/useClasses";
 
 const Students = () => {
   const { currentUser } = useSchoolStore();
   const { users, getUsers } = useUsers();
+  const { classes, getClasses } = useClasses();
   const [search, setSearch] = useState("");
   const isAdmin = currentUser?.role === "admin";
   const [loading, setLoading] = useState(false);
@@ -20,6 +22,7 @@ const Students = () => {
 
       try {
         await getUsers();
+        await getClasses();
       } catch (error) {
         console.log(error);
       } finally {
@@ -30,11 +33,37 @@ const Students = () => {
     loadData();
   }, [getUsers]);
 
-  const students = users.filter((user) => {
-    return user.role === "student";
+  // Get all students
+  const allStudents = users.filter((user) => user.role === "student");
+
+  // Filter students based on current user's role
+  const students = allStudents.filter((student) => {
+    // Admin can see all students
+    if (currentUser?.role === "admin") {
+      return true;
+    }
+
+    //Teacher: Get classes belonging to the current user
+    const userClasses = classes.filter((item) => {
+      if (currentUser?.role === "teacher") {
+        return item.teacherId === currentUser.id;
+      }
+
+      // Student: get classes they have joined
+      return item.classesJoined?.some(
+        (joined) => joined.studentId === currentUser?.id,
+      );
+    });
+
+    // Check whether the student belongs to at least one of those classes
+    return userClasses.some((classItem) =>
+      classItem.classesJoined?.some(
+        (joined) => joined.studentId === student.id,
+      ),
+    );
   });
 
-  //search
+  // Search
   const filteredStudents = students.filter((student) =>
     student.name.toLowerCase().includes(search.toLowerCase()),
   );
@@ -85,12 +114,13 @@ const Students = () => {
 
       {/* Students */}
       <UsersTable
-        role="student"
+        role={currentUser?.role}
         users={filteredStudents}
         totalUsers={students.length}
+        forDisplay="student"
       />
     </div>
   );
-};;
+};
 
 export default Students;

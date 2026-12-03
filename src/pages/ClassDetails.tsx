@@ -85,6 +85,7 @@ const ClassDetails = () => {
           subtitle: "Student",
         }))}
         icon={FiUser}
+        emptyMessage="No students enrolled in this class."
       />
  
     </div>

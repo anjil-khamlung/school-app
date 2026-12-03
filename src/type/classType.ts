@@ -26,8 +26,8 @@ export interface Class {
   };
 
   teacher?: {
-    name:string
-  }
+    name: string;
+  };
 
   classesJoined?: {
     studentId: string;
@@ -35,14 +35,14 @@ export interface Class {
 }
 export type CreateClass = Omit<Class, "id">;
 
-export interface Subject{
-    id: string
-    subjectName:string
+export interface Subject {
+  id: string;
+  subjectName: string;
 }
 
 export interface ClassesStore {
   classes: Class[];
-  getClasses: (classId?:string) => Promise<void>;
+  getClasses: (classId?: string) => Promise<void>;
   getClass: () => Promise<{ id: string; className: string }[]>;
   getSubjects: () => Promise<{ id: string; subjectName: string }[]>;
   addClass: (newClass: CreateClass) => Promise<boolean>;
