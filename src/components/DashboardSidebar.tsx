@@ -42,7 +42,7 @@ const DashboardSidebar = ({ open, setOpen }: DashboardSidebarProps) => {
     ${open ? "translate-x-0" : "-translate-x-full"}
   `}
     >
-      {/* Close button */}
+      {/* Close button smaller screen*/}
       <button
         onClick={() => setOpen(false)}
         className="ml-auto mr-4 mt-2 shrink-0 cursor-pointer rounded-xl p-2 text-slate-500 hover:bg-slate-100 lg:hidden"
@@ -53,15 +53,15 @@ const DashboardSidebar = ({ open, setOpen }: DashboardSidebarProps) => {
       {/* Navigation */}
       <nav className="flex-1  overflow-y-auto px-4 py-4">
         {/* Main Menu */}
-        <p className="mb-4 px-3 text-sm font-bold uppercase tracking-widest text-slate-400">
+        <p className="mb-2 px-3 text-sm font-bold uppercase tracking-widest text-slate-400">
           Main Menu
         </p>
 
         <SidebarLinks links={mainLinks} user={user} setOpen={setOpen} />
 
         {/* System */}
-        <div className="mt-4">
-          <p className="mb-4 px-3 text-sm font-bold uppercase tracking-widest text-slate-400">
+        <div className="mt-2">
+          <p className="mb-2 px-3 text-sm font-bold uppercase tracking-widest text-slate-400">
             System
           </p>
 
@@ -69,12 +69,12 @@ const DashboardSidebar = ({ open, setOpen }: DashboardSidebarProps) => {
         </div>
 
         {/* Logout */}
-        <div className="mt-4 border-t border-slate-200 pt-4">
+        <div className="mt-2 border-t border-slate-200 pt-2">
           <button
             onClick={handleLogout}
             className="group flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-red-500 transition hover:bg-red-100"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 transition group-hover:bg-red-100">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 transition group-hover:bg-slate-50">
               <FiLogOut size={18} />
             </div>
             Logout

@@ -11,7 +11,7 @@ interface SidebarLinksProps{
 
 const SidebarLinks = ({ links, user, setOpen }:SidebarLinksProps) => {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2">
       {links.map((link) => {
         const Icon = link.icon;
 
@@ -24,8 +24,8 @@ const SidebarLinks = ({ links, user, setOpen }:SidebarLinksProps) => {
             className={({ isActive }) =>
               `group flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
                 isActive
-                  ? "bg-teal-50 text-teal-700"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-teal-600"
+                  ? "bg-teal-100 text-teal-700"
+                  : "text-slate-600 hover:bg-slate-200 hover:text-teal-600"
               }`
             }
           >

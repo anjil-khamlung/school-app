@@ -82,7 +82,6 @@ const ClassDetails = () => {
         items={students.map((student) => ({
           id: student.id,
           title: student.name,
-          subtitle: "Student",
         }))}
         icon={FiUser}
         emptyMessage="No students enrolled in this class."

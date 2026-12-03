@@ -67,6 +67,11 @@ export const teacherLinks: SidebarLink[] = [
     icon: FiUsers,
   },
   {
+    name: "Teachers",
+    path: "/teacher/teachers",
+    icon: FiBookOpen,
+  },
+  {
     name: " Classes",
     path: "/teacher/classes",
     icon: FiBookOpen,
@@ -104,6 +109,11 @@ export const studentLinks: SidebarLink[] = [
     name: "Students",
     path: "/student/students",
     icon: FiUsers,
+  },
+  {
+    name: "Teachers",
+    path: "/student/teachers",
+    icon: FiBookOpen,
   },
   {
     name: "My Classes",

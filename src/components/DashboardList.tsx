@@ -2,11 +2,10 @@ import type { IconType } from "react-icons";
 import { FiArrowRight } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 
-
 interface DashboardItem {
   id: string;
   title: string;
-  subtitle: string;
+  subtitle?: string;
 }
 
 interface DashboardListProps {
@@ -23,7 +22,7 @@ interface DashboardListProps {
 const DashboardList = ({
   title,
   description,
-  items ,
+  items,
   viewAllPath,
   icon: Icon,
   iconBg = "bg-teal-50",
@@ -32,8 +31,6 @@ const DashboardList = ({
 }: DashboardListProps) => {
   const navigate = useNavigate();
 
-
-  
   return (
     <section className="rounded-2xl  border border-slate-200 bg-white shadow-sm overflow-hidden ">
       {/* Header */}

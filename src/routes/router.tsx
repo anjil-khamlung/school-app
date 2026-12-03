@@ -37,6 +37,7 @@ const Contact = lazy(() => import("../pages/Contact"));
 
 const sharedRoutes = [
   { path: "students", element: <Students /> },
+  { path: "teachers", element: <Teachers /> },
   { path: "settings", element: <Settings /> },
   { path: "announcements", element: <Announcements /> },
   { path: "announcements/:id", element: <AnnouncementDetails /> },
@@ -106,10 +107,6 @@ const router = createBrowserRouter([
                 path: "reports",
                 element: <Report />,
               },
-              {
-                path: "teachers",
-                element: <Teachers />,
-              },
 
               ...sharedRoutes,
             ],
@@ -127,11 +124,6 @@ const router = createBrowserRouter([
               {
                 index: true,
                 element: <TeacherDashboard />,
-              },
-
-              {
-                path: "teachers",
-                element: <Teachers />,
               },
 
               {

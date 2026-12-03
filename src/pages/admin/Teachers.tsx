@@ -29,7 +29,23 @@ const Teachers = () => {
   }, [getClasses, getUsers]);
 
   // Get teachers
-  const teachers = users.filter((user) => user.role === "teacher");
+  const teachers = users.filter((teacher) => {
+    // Only show teacher accounts
+    if (teacher.role !== "teacher") return false;
+
+    // Admin and teachers can see all teachers
+    if (currentUser?.role === "admin" || currentUser?.role === "teacher")
+      return true;
+
+    // Student can see teachers of their joined classes
+    const studentClasses = classes.filter((item) =>
+      item.classesJoined?.some(
+        (joined) => joined.studentId === currentUser?.id,
+      ),
+    );
+
+    return studentClasses.some((item) => item.teacherId === teacher.id);
+  });
 
   // Search teachers
   const searchedTeachers = teachers.filter((teacher) =>
@@ -55,9 +71,9 @@ const Teachers = () => {
     const uniqueClassNames = [...new Set(validClassNames)];
 
     // Sort class names in ascending order
-  const sortedClassNames = uniqueClassNames.sort((a, b) =>
-    a.localeCompare(b, undefined, { numeric: true }),
-  );
+    const sortedClassNames = uniqueClassNames.sort((a, b) =>
+      a.localeCompare(b, undefined, { numeric: true }),
+    );
 
     return {
       ...teacher,
