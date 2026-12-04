@@ -1,4 +1,4 @@
-import {  FiHome } from "react-icons/fi";
+import { FiHome } from "react-icons/fi";
 import { NavLink, useLocation } from "react-router-dom";
 import { useSchoolStore } from "../store/useSchoolStore";
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
@@ -17,7 +17,7 @@ const NavBar = () => {
     location.pathname.startsWith("/student");
   return (
     <>
-      <div className="sticky top-0 z-50 bg-white shadow-sm border-b border-slate-200">
+      <div className="sticky top-0 z-50 h-16 bg-white shadow-sm border-b border-slate-200">
         <div className="navbar  text-slate-600 text-sm font-semibold px-4     mx-auto">
           <div className="navbar-start">
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">

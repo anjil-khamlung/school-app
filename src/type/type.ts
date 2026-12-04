@@ -17,6 +17,7 @@ export interface SidebarLink {
   name: string;
   path: string;
   icon: IconType;
+  end?: boolean;
 }
 
 export interface UsersStore {

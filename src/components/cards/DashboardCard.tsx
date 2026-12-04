@@ -26,7 +26,7 @@ const DashboardCard = ({
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-md font-medium text-slate-500">{title}</p>
+          <p className="text-base font-medium text-slate-500">{title}</p>
 
           {subject && (
             <p className=" text-sm font-medium text-orange-500">{subject}</p>

@@ -1,5 +1,4 @@
 import {
-  FiHome,
   FiUsers,
   FiBookOpen,
   FiCalendar,
@@ -7,16 +6,18 @@ import {
   FiBarChart2,
   FiSettings,
   FiCheckCircle,
-  // FiBook,
+  FiGrid,
 } from "react-icons/fi";
 import { TfiAnnouncement } from "react-icons/tfi";
+import { FaUserGraduate } from "react-icons/fa";
 import type { SidebarLink } from "../type/type";
 
 export const adminLinks: SidebarLink[] = [
   {
     name: "Overview",
     path: "/admin",
-    icon: FiHome,
+    icon: FiGrid,
+    end: true,
   },
   {
     name: "Students",
@@ -26,7 +27,7 @@ export const adminLinks: SidebarLink[] = [
   {
     name: "Teachers",
     path: "/admin/teachers",
-    icon: FiBookOpen,
+    icon: FaUserGraduate,
   },
   {
     name: "Classes",
@@ -59,7 +60,8 @@ export const teacherLinks: SidebarLink[] = [
   {
     name: "Overview",
     path: "/teacher",
-    icon: FiHome,
+    icon: FiGrid,
+    end: true,
   },
   {
     name: "Students",
@@ -69,7 +71,7 @@ export const teacherLinks: SidebarLink[] = [
   {
     name: "Teachers",
     path: "/teacher/teachers",
-    icon: FiBookOpen,
+    icon: FaUserGraduate,
   },
   {
     name: " Classes",
@@ -103,7 +105,8 @@ export const studentLinks: SidebarLink[] = [
   {
     name: "Overview",
     path: "/student",
-    icon: FiHome,
+    icon: FiGrid,
+    end: true,
   },
   {
     name: "Students",
@@ -113,7 +116,7 @@ export const studentLinks: SidebarLink[] = [
   {
     name: "Teachers",
     path: "/student/teachers",
-    icon: FiBookOpen,
+    icon: FaUserGraduate,
   },
   {
     name: "My Classes",

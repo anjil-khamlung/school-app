@@ -35,11 +35,11 @@ const ResultModal = ({
 
         {/* Full and Pass Marks */}
         <div className="mt-4">
-          <p className="mt-1 text-md font-bold text-slate-500">
+          <p className="mt-1 text-base font-bold text-slate-500">
             Full Marks: {fullMarks}
           </p>
 
-          <p className="text-md font-bold text-slate-500">
+          <p className="text-base font-bold text-slate-500">
             Pass Marks: {passMarks}
           </p>
         </div>

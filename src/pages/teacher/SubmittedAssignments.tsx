@@ -105,13 +105,13 @@ const SubmittedAssignments = () => {
           </h1>
           <FiCircle size={7} className="fill-orange-400 text-orange-400" />
 
-          <span className="rounded-lg  text-md font-semibold text-orange-600 mr-2">
+          <span className="rounded-lg  text-base font-semibold text-orange-600 mr-2">
             {className}
           </span>
 
           <FiCircle size={7} className="fill-teal-400 text-teal-400" />
 
-          <span className="text-md font-medium text-teal-600">{subject}</span>
+          <span className="text-base font-medium text-teal-600">{subject}</span>
         </div>
 
         <p className="mt-2 text-sm text-slate-500">

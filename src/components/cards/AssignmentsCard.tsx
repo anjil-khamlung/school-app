@@ -149,7 +149,7 @@ const AssignmentCard = ({
           {isTeacher ? (
             <div className="rounded-xl bg-emerald-50 p-2">
               <p className="text-xs font-medium text-slate-500">Submitted</p>
-              <p className="text-center text-md font-bold text-emerald-600">
+              <p className="text-center text-base font-bold text-emerald-600">
                 {submittedCount}
               </p>
             </div>
