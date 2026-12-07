@@ -14,8 +14,13 @@ import { useClasses } from "../store/useClasses";
 import { useUsers } from "../store/useUsers";
 import InputField from "../components/inputs/InputField";
 import type { User } from "../type/type";
+import type {
+  ChangePasswordErrors,
+  ChangePasswordForm,
+} from "../type/changePasswordType";
+import { validateChangePassword } from "../lib/utils/validateChangePassword";
 
-const emptyPasswords = {
+const emptyPasswords: ChangePasswordForm = {
   currentPassword: "",
   newPassword: "",
   confirmPassword: "",
@@ -90,12 +95,18 @@ const Settings = () => {
   const [isSaving, setIsSaving] = useState(false);
 
   // Password
-  const [passwordData, setPasswordData] = useState(emptyPasswords);
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const [passwordData, setPasswordData] =
+    useState<ChangePasswordForm>(emptyPasswords);
+
+  const [passwordErrors, setPasswordErrors] = useState<ChangePasswordErrors>(
+    {},
+  );
 
   const initials =
     (currentUser?.name || "?")
@@ -132,6 +143,7 @@ const Settings = () => {
 
   const closePasswordForm = () => {
     setPasswordData(emptyPasswords);
+    setPasswordErrors({});
     setShowCurrentPassword(false);
     setShowNewPassword(false);
     setShowConfirmPassword(false);
@@ -179,36 +191,32 @@ const Settings = () => {
   // Change password
   const handlePasswordChange = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
     if (!currentUser?.email) return;
 
-    const { currentPassword, newPassword, confirmPassword } = passwordData;
+    const validationErrors = validateChangePassword(passwordData);
 
-    if (!currentPassword || !newPassword || !confirmPassword) {
-      toast.warning("Please fill in all password fields");
-      return;
-    }
-    if (newPassword.length < 8) {
-      toast.warning("Password must be at least 8 characters");
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      toast.warning("New passwords do not match");
-      return;
-    }
-    if (currentPassword === newPassword) {
-      toast.warning("New password must be different");
-      return;
-    }
+    setPasswordErrors(validationErrors);
+
+    if (Object.keys(validationErrors).length > 0) return;
 
     try {
       setIsChangingPassword(true);
-      await changePassword(currentUser.email, currentPassword, newPassword);
+
+      await changePassword(
+        currentUser.email,
+        passwordData.currentPassword,
+        passwordData.newPassword,
+      );
+
       toast.success("Password changed successfully");
       closePasswordForm();
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Password change failed",
-      );
+      setPasswordErrors((prev) => ({
+        ...prev,
+        currentPassword:
+          error instanceof Error ? error.message : "Password change failed",
+      }));
     } finally {
       setIsChangingPassword(false);
     }
@@ -362,6 +370,7 @@ const Settings = () => {
                 showPasswordToggle
                 showPassword={showCurrentPassword}
                 setShowPassword={setShowCurrentPassword}
+                error={passwordErrors.currentPassword}
               />
 
               <div className="grid gap-5 sm:grid-cols-2">
@@ -377,6 +386,7 @@ const Settings = () => {
                   showPasswordToggle
                   showPassword={showNewPassword}
                   setShowPassword={setShowNewPassword}
+                  error={passwordErrors.newPassword}
                 />
 
                 <InputField
@@ -391,6 +401,7 @@ const Settings = () => {
                   showPasswordToggle
                   showPassword={showConfirmPassword}
                   setShowPassword={setShowConfirmPassword}
+                  error={passwordErrors.confirmPassword}
                 />
               </div>
 
