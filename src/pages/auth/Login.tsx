@@ -1,15 +1,18 @@
 import { useState } from "react";
-import { FiBookOpen, FiMail, FiLock,  } from "react-icons/fi";
+import { FiBookOpen, FiMail, FiLock } from "react-icons/fi";
 import InputField from "../../components/inputs/InputField";
 import { useSchoolStore } from "../../store/useSchoolStore";
-import { NavLink } from "react-router-dom";
 import { toast } from "react-toastify";
 import { supabase } from "../../lib/supabase";
-import { validateLogin, type LoginFormErrors } from "../../lib/utils/validateLogin";
+import {
+  validateLogin,
+  type LoginFormErrors,
+} from "../../lib/utils/validateLogin";
+import { useNavigate } from "react-router";
 
 const Login = () => {
   const { login } = useSchoolStore();
-  const[loading,setLoading]=useState(false)
+  const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<LoginFormErrors>({});
   const [formData, setFormData] = useState({
@@ -17,61 +20,62 @@ const Login = () => {
     password: "",
   });
 
-const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-  e.preventDefault();
+  const navigate = useNavigate();
 
-  // Validation
-  const validationErrors = validateLogin(formData);
-  setErrors(validationErrors);
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
 
-  if (Object.keys(validationErrors).length > 0) {
-    return;
-  }
+    // Validation
+    const validationErrors = validateLogin(formData);
+    setErrors(validationErrors);
 
-  setLoading(true);
-
-  try {
-    // 1. Login through Supabase Auth
-    const { data: authData, error: authError } =
-      await supabase.auth.signInWithPassword({
-        email: formData.email,
-        password: formData.password,
-      });
-
-    if (authError) {
-      toast.error("Invalid credentials");
+    if (Object.keys(validationErrors).length > 0) {
       return;
     }
 
-    if (!authData.user) {
-      toast.error("User not found");
-      return;
+    setLoading(true);
+
+    try {
+      // 1. Login through Supabase Auth
+      const { data: authData, error: authError } =
+        await supabase.auth.signInWithPassword({
+          email: formData.email,
+          password: formData.password,
+        });
+
+      if (authError) {
+        toast.error("Invalid credentials");
+        return;
+      }
+
+      if (!authData.user) {
+        toast.error("User not found");
+        return;
+      }
+
+      // 2. Get user's profile from public.users
+      const { data: foundUser, error: userError } = await supabase
+        .from("users")
+        .select("*")
+        .eq("id", authData.user.id)
+        .single();
+
+      if (userError || !foundUser) {
+        toast.error("User profile not found");
+        return;
+      }
+
+      // 3. Store user in Zustand
+      login(foundUser);
+
+      toast.success("Login successful");
+
+      //  Navigation already in ProtectedRoute.tsx, so no need to navigate here
+    } finally {
+      setLoading(false);
     }
-
-    // 2. Get user's profile from public.users
-    const { data: foundUser, error: userError } = await supabase
-      .from("users")
-      .select("*")
-      .eq("id", authData.user.id)
-      .single();
-
-    if (userError || !foundUser) {
-      toast.error("User profile not found");
-      return;
-    }
-
-    // 3. Store user in Zustand
-    login(foundUser);
-
-    toast.success("Login successful");
-
-  //  Navigation already in ProtectedRoute.tsx, so no need to navigate here
-  } finally {
-    setLoading(false);
-  }
   };
-  
-  
+
   return (
     <div className="relative flex h-[calc(100vh-4rem)] items-center justify-center overflow-hidden bg-[#071c1a] px-4">
       {/* Background decorations */}
@@ -168,7 +172,7 @@ const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
             />
 
             {/* Password */}
-            <div className="mb-2 flex items-center justify-end">
+            <div className="mb-1 flex items-center justify-end">
               <button
                 type="button"
                 className="cursor-pointer text-xs font-semibold text-teal-600 hover:text-teal-700"
@@ -212,7 +216,7 @@ const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-linear-to-r from-teal-600 to-emerald-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-teal-600/20 transition duration-200 hover:-translate-y-0.5 hover:from-teal-700 hover:to-emerald-700 hover:shadow-xl"
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-linear-to-r from-teal-600 to-emerald-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-teal-600/20 transition-all duration-200 hover:-translate-y-0.5 hover:from-teal-700 hover:to-emerald-700  hover:scale-105 active:scale-95"
             >
               {loading && (
                 <span className="loading loading-spinner  loading-sm "></span>
@@ -222,7 +226,7 @@ const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
           </form>
 
           {/* Divider */}
-          <div className="my-7 flex items-center gap-3">
+          <div className="mt-5 mb-3 flex items-center gap-3">
             <div className="h-px flex-1 bg-slate-200" />
 
             <span className="text-xs font-medium text-slate-400">
@@ -233,15 +237,17 @@ const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
           </div>
 
           {/* Register */}
-          <p className="text-center text-sm text-slate-500">
-            Don't have an account?{" "}
-            <NavLink
-              to="/register"
-              className="font-bold text-teal-600 transition-all duration-300 hover:text-emerald-400 "
+          <div className="flex items-center justify-center gap-2">
+            <p className="text-center text-sm text-slate-500">
+              Don't have an account?
+            </p>
+            <button
+              onClick={() => navigate("/register")}
+              className="font-bold cursor-pointer text-teal-600 transition-all duration-300  hover:scale-105 active:scale-95"
             >
               Create an account
-            </NavLink>
-          </p>
+            </button>
+          </div>
         </div>
       </div>
     </div>

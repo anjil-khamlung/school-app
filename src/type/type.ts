@@ -23,6 +23,7 @@ export interface SidebarLink {
 export interface UsersStore {
   users: User[];
   getUsers: () => Promise<void>;
+  changePassword: (email:string,currentPassword:string,newPassword:string) => Promise<void>;
 }
 
 export interface SchoolStore {
@@ -44,3 +45,4 @@ export interface HomeProps {
   bg?: string;
   iconColor?: string;
 }
+

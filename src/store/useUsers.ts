@@ -21,5 +21,20 @@ export const useUsers = create<UsersStore>((set) => ({
     set({ users: data });
   },
 
-  
+  changePassword: async (email, currentPassword, newPassword) => {
+    // Verify current password
+    const { error: loginError } = await supabase.auth.signInWithPassword({
+      email,
+      password: currentPassword,
+    });
+
+    if (loginError) throw loginError;
+
+    // Update password
+    const { error } = await supabase.auth.updateUser({
+      password: newPassword,
+    });
+
+    if (error) throw error;
+  },
 }));

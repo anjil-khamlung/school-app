@@ -1,211 +1,420 @@
 import { useEffect, useState } from "react";
-import { FiUser, FiMail, FiSave } from "react-icons/fi";
-import { useSchoolStore } from "../store/useSchoolStore";
+import {
+  FiUser,
+  FiMail,
+  FiSave,
+  FiShield,
+  FiLock,
+  FiBookOpen,
+  FiEdit2,
+} from "react-icons/fi";
 import { toast } from "react-toastify";
-import type { User } from "../type/type";
+import { useSchoolStore } from "../store/useSchoolStore";
 import { useClasses } from "../store/useClasses";
+import { useUsers } from "../store/useUsers";
+import InputField from "../components/inputs/InputField";
+import type { User } from "../type/type";
+
+const emptyPasswords = {
+  currentPassword: "",
+  newPassword: "",
+  confirmPassword: "",
+};
+
+/* Small reusable pieces */
+
+const SectionCard = ({
+  icon,
+  iconStyle,
+  title,
+  description,
+  children,
+}: {
+  icon: React.ReactNode;
+  iconStyle: string;
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) => (
+  <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <header className="flex items-center gap-3 border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
+      <div
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11 ${iconStyle}`}
+      >
+        {icon}
+      </div>
+      <div className="min-w-0">
+        <h2 className="font-bold text-slate-900">{title}</h2>
+        <p className="text-sm text-slate-500">{description}</p>
+      </div>
+    </header>
+    {children}
+  </section>
+);
+
+const ReadOnlyField = ({
+  label,
+  icon,
+  value,
+  capitalize,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  value: string;
+  capitalize?: boolean;
+}) => (
+  <div className="min-w-0">
+    <p className="mb-1.5 text-sm font-semibold text-slate-700">{label}</p>
+    <div
+      className={`flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600 ${
+        capitalize ? "capitalize" : ""
+      }`}
+    >
+      <span className="shrink-0 text-slate-400">{icon}</span>
+      <span className="truncate">{value}</span>
+    </div>
+  </div>
+);
+
+/* Page */
 
 const Settings = () => {
+  const { currentUser, updateUser } = useSchoolStore();
+  const { getClass } = useClasses();
+  const { changePassword } = useUsers();
 
-  const { currentUser, updateUser, } = useSchoolStore();
-  const {getClass}=useClasses()
+  // Profile
   const [name, setName] = useState(currentUser?.name || "");
-
   const [className, setClassName] = useState("");
   const [isEditing, setIsEditing] = useState(false);
-  const [originalName, setOriginalName] = useState(currentUser?.name || "");
+  const [isSaving, setIsSaving] = useState(false);
 
-  // fetching class 
-useEffect(() => {
-  const fetchClass = async () => {
-    if (!currentUser?.classId) {
-      setClassName("");
+  // Password
+  const [passwordData, setPasswordData] = useState(emptyPasswords);
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const initials =
+    (currentUser?.name || "?")
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join("") || "?";
+
+  // Keep name in sync with the store when not editing
+  useEffect(() => {
+    if (!isEditing) setName(currentUser?.name || "");
+  }, [currentUser?.name, isEditing]);
+
+  // Fetch class
+  useEffect(() => {
+    const fetchClass = async () => {
+      if (!currentUser?.classId) {
+        setClassName("");
+        return;
+      }
+      const classes = await getClass();
+      const userClass = classes.find((item) => item.id === currentUser.classId);
+      setClassName(userClass?.className ?? "");
+    };
+
+    fetchClass();
+  }, [currentUser?.classId, getClass]);
+
+  const cancelEditing = () => {
+    setName(currentUser?.name || "");
+    setIsEditing(false);
+  };
+
+  const closePasswordForm = () => {
+    setPasswordData(emptyPasswords);
+    setShowCurrentPassword(false);
+    setShowNewPassword(false);
+    setShowConfirmPassword(false);
+    setShowPasswordForm(false);
+  };
+
+  // Update name
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!currentUser) return;
+
+    const trimmed = name.trim();
+
+    if (!trimmed) {
+      toast.warning("Name cannot be empty");
       return;
     }
 
-    const classes = await getClass();
+    if (trimmed === currentUser.name) {
+      toast.info("No changes made");
+      setIsEditing(false);
+      return;
+    }
 
-    const userClass = classes.find((item) => item.id === currentUser.classId);
+    const updatedUser: User = { ...currentUser, name: trimmed };
 
-    setClassName(userClass?.className ?? "");
+    try {
+      setIsSaving(true);
+      const success = await updateUser(updatedUser);
+
+      if (!success) {
+        toast.error("Name update failed");
+        return;
+      }
+
+      setIsEditing(false);
+      toast.success("Name updated successfully");
+    } catch {
+      toast.error("Something went wrong");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  fetchClass();
-}, [currentUser?.classId, getClass]);
-  
-// Handle submit 
- const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-   e.preventDefault();
+  // Change password
+  const handlePasswordChange = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!currentUser?.email) return;
 
-   if (!currentUser) return;
+    const { currentPassword, newPassword, confirmPassword } = passwordData;
 
-   if (!name.trim()) {
-     toast.warning("Name cannot be empty");
-     return;
-   }
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      toast.warning("Please fill in all password fields");
+      return;
+    }
+    if (newPassword.length < 8) {
+      toast.warning("Password must be at least 8 characters");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.warning("New passwords do not match");
+      return;
+    }
+    if (currentPassword === newPassword) {
+      toast.warning("New password must be different");
+      return;
+    }
 
-   const updatedUser: User = {
-     ...currentUser,
-     name: name.trim(),
-   };
-
-   const success = await updateUser(updatedUser);
-
-   if (!success) {
-     toast.error("Name update failed");
-     return;
-   }
-
-   setIsEditing(false);
-   toast.success("Name updated successfully");
+    try {
+      setIsChangingPassword(true);
+      await changePassword(currentUser.email, currentPassword, newPassword);
+      toast.success("Password changed successfully");
+      closePasswordForm();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Password change failed",
+      );
+    } finally {
+      setIsChangingPassword(false);
+    }
   };
-  
+
   return (
-    <div className="mx-auto w-full max-w-3xl p-2 lg:p-4">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-slate-900">Settings</h1>
-
-        <p className="mt-1 text-sm text-slate-500">
-          Manage your profile information.
-        </p>
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-3 py-4 sm:px-4 lg:py-6">
+      {/* Page header */}
+      <div className="flex items-center gap-4">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-teal-500 to-emerald-600 text-xl font-bold text-white shadow-sm sm:h-16 sm:w-16 sm:text-3xl md:text-4xl">
+          {initials}
+        </div>
+        <div className="min-w-0">
+          <h1 className="truncate text-xl font-bold text-slate-900 sm:text-2xl">
+            {currentUser?.name || "Settings"}
+          </h1>
+          <p className="truncate text-sm text-slate-500">
+            Manage your profile and account security.
+          </p>
+        </div>
       </div>
 
       {/* Profile */}
-      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-        {/* Section Header */}
-        <div className="border-b border-slate-100 px-6 py-5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
-              <FiUser size={19} />
-            </div>
-
-            <div>
-              <h2 className="font-bold text-slate-900">Profile Information</h2>
-
-              <p className="text-sm text-slate-500">
-                Update your profile name.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-5 p-6">
+      <SectionCard
+        icon={<FiUser size={20} />}
+        iconStyle="bg-teal-50 text-teal-600"
+        title="Profile"
+        description="Your personal information."
+      >
+        <form onSubmit={handleSubmit} className="space-y-5 p-4 sm:p-6">
           {/* Name */}
           <div>
-            <div className="mb-2 flex items-center justify-between">
-              <label className="block text-sm font-semibold text-slate-700">
-                Full Name
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label
+                htmlFor="fullName"
+                className="text-sm font-semibold text-slate-700"
+              >
+                Full name
               </label>
 
               {!isEditing && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setOriginalName(currentUser?.name || "");
-                    setName(currentUser?.name || "");
-                    setIsEditing(true);
-                  }}
-                  className="cursor-pointer text-sm font-semibold text-orange-600 transition-all duration-200  active:scale-95 hover:scale-105 hover:text-orange-500"
+                  onClick={() => setIsEditing(true)}
+                  className="inline-flex items-center cursor-pointer gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold text-orange-600 transition-all hover:scale-105 active:scale-95 "
                 >
-                  Edit Name
+                  <FiEdit2 size={14} />
+                  Edit
                 </button>
               )}
             </div>
 
             <div className="relative">
-              <FiUser
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                size={18}
-              />
-
+              <FiUser className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
-                name="name"
-                type="text"
+                id="fullName"
                 value={name}
                 readOnly={!isEditing}
                 onChange={(e) => setName(e.target.value)}
-                className={`w-full rounded-xl border border-slate-200 py-3 pl-10 pr-4 text-sm text-slate-900 outline-none transition ${
+                className={`w-full rounded-xl border py-3 pl-10 pr-4 text-sm outline-none transition ${
                   isEditing
-                    ? "bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10"
-                    : "cursor-default bg-slate-100"
+                    ? "border-slate-300 bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10"
+                    : "cursor-default border-slate-200 bg-slate-50 text-slate-700"
                 }`}
               />
             </div>
           </div>
 
-          {/* Email */}
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
-              Email
-            </label>
-
-            <div className="relative">
-              <FiMail
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                size={18}
+          {/* Read-only details */}
+          <div className="grid gap-5 sm:grid-cols-2">
+            <ReadOnlyField
+              label="Email address"
+              icon={<FiMail />}
+              value={currentUser?.email || "—"}
+            />
+            <ReadOnlyField
+              label="Account type"
+              icon={<FiShield />}
+              value={currentUser?.role || "—"}
+              capitalize
+            />
+            {currentUser?.classId && (
+              <ReadOnlyField
+                label="Class"
+                icon={<FiBookOpen />}
+                value={className || "Class not found"}
               />
-
-              <input
-                name="email"
-                type="email"
-                value={currentUser?.email || ""}
-                disabled
-                className="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 py-3 pl-10 pr-4 text-sm text-slate-500 outline-none"
-              />
-            </div>
+            )}
           </div>
 
-          {/* Role */}
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
-              Account Type
-            </label>
-
-            <div className="rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-sm font-medium capitalize text-slate-500">
-              {currentUser?.role}
-            </div>
-          </div>
-
-          {/* Class  */}
-          {currentUser?.classId && (
-            <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
-                Class
-              </label>
-
-              <div className="rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-sm font-medium text-slate-500">
-                {className || "Class not found"}
-              </div>
-            </div>
-          )}
-
-          {/* Save edit */}
+          {/* Actions */}
           {isEditing && (
-            <div className="flex justify-between gap-3">
-              <button
-                type="submit"
-                className="btn border-none rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white transition-all duration-200  hover:scale-105 active:scale-95 hover:bg-teal-700"
-              >
-                <FiSave size={17} />
-                Save Changes
-              </button>
-
+            <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
               <button
                 type="button"
-                onClick={() => {
-                  setName(originalName);
-                  setIsEditing(false);
-                }}
-                className="btn  bg-white rounded-xl border-slate-200 text-slate-700 transition-all duration-200  hover:scale-105 active:scale-95 hover:bg-slate-200"
+                onClick={cancelEditing}
+                disabled={isSaving}
+                className="btn  bg-white rounded-xl border-slate-200 text-slate-700 transition-all duration-200  disabled:opacity-50 hover:scale-105 active:scale-95 hover:bg-slate-200"
               >
                 Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isSaving}
+                className="btn rounded-xl border-none bg-teal-600 text-white transition-all duration-200 disabled:opacity-50 hover:scale-105 hover:bg-teal-700 active:scale-95"
+              >
+                <FiSave size={17} />
+                {isSaving ? "Saving..." : "Save changes"}
               </button>
             </div>
           )}
         </form>
-      </section>
+      </SectionCard>
+
+      {/* Security */}
+      <SectionCard
+        icon={<FiShield size={20} />}
+        iconStyle="bg-emerald-50 text-emerald-600"
+        title="Security"
+        description="Keep your account safe with a strong password."
+      >
+        <div className="p-4 sm:p-6">
+          {!showPasswordForm ? (
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm font-semibold text-slate-800">Password</p>
+                <p className="text-sm text-slate-500">
+                  Use at least 8 characters.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPasswordForm(true)}
+                className="btn w-full rounded-xl border-slate-200 bg-white text-slate-800 transition-all hover:bg-slate-50 sm:w-auto hover:scale-105 active:scale-95"
+              >
+                <FiLock size={16} />
+                Change password
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handlePasswordChange} className="space-y-5">
+              <InputField
+                label="Current password"
+                type="password"
+                name="currentPassword"
+                placeholder="Enter current password"
+                value={passwordData.currentPassword}
+                setFormData={setPasswordData}
+                style="pl-11"
+                icon={FiLock}
+                showPasswordToggle
+                showPassword={showCurrentPassword}
+                setShowPassword={setShowCurrentPassword}
+              />
+
+              <div className="grid gap-5 sm:grid-cols-2">
+                <InputField
+                  label="New password"
+                  type="password"
+                  name="newPassword"
+                  placeholder="Enter new password"
+                  value={passwordData.newPassword}
+                  setFormData={setPasswordData}
+                  style="pl-11"
+                  icon={FiLock}
+                  showPasswordToggle
+                  showPassword={showNewPassword}
+                  setShowPassword={setShowNewPassword}
+                />
+
+                <InputField
+                  label="Confirm new password"
+                  type="password"
+                  name="confirmPassword"
+                  placeholder="Confirm new password"
+                  value={passwordData.confirmPassword}
+                  setFormData={setPasswordData}
+                  style="pl-11"
+                  icon={FiLock}
+                  showPasswordToggle
+                  showPassword={showConfirmPassword}
+                  setShowPassword={setShowConfirmPassword}
+                />
+              </div>
+
+              <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
+                <button
+                  type="button"
+                  onClick={closePasswordForm}
+                  disabled={isChangingPassword}
+                  className="btn  bg-white rounded-xl border-slate-200 text-slate-700 transition-all duration-200  disabled:opacity-50 hover:scale-105 active:scale-95 hover:bg-slate-200"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isChangingPassword}
+                  className="btn rounded-xl border-none bg-teal-600 text-white transition-all duration-200 disabled:opacity-50 hover:scale-105 hover:bg-teal-700 active:scale-95"
+                >
+                  {isChangingPassword ? "Updating..." : "Update password"}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </SectionCard>
     </div>
   );
 };

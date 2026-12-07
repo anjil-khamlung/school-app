@@ -127,7 +127,7 @@ const UsersTable = ({
                     {showEmail && (
                       <td className="py-4">
                         <div className="flex items-center gap-2 text-sm text-slate-500">
-                          <FiMail size={15} />
+                          <FiMail size={15} className="shrink-0"/>
                           {user.email}
                         </div>
                       </td>

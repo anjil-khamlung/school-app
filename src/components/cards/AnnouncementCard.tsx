@@ -19,24 +19,32 @@ const AnnouncementCard = ({
 }: AnnouncementCardProps) => {
   const { currentUser } = useSchoolStore();
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="flex items-start gap-4">
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+      <div className="flex items-start gap-3 sm:gap-4">
         {/* Icon */}
         <Link
           to={`/${currentUser?.role}/announcements/${announcement.id}`}
-          className="flex h-12 w-12 text-xl cursor-pointer items-center justify-center rounded-xl bg-teal-50 text-teal-600 transition-all duration-200 active:scale-95 hover:scale-105 hover:bg-teal-600 hover:text-white "
+          aria-label={`Open announcement: ${announcement.title}`}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-lg text-teal-600 transition-all duration-200 hover:scale-105 hover:bg-teal-600 hover:text-white active:scale-95 sm:h-12 sm:w-12 sm:text-xl"
         >
           <FiBell />
         </Link>
 
         {/* Content */}
         <div className="min-w-0 flex-1">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <h2 className="font-bold text-slate-900">{announcement.title}</h2>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+              <h2 className="wrap-break-word font-bold text-slate-900">
+                <Link
+                  to={`/${currentUser?.role}/announcements/${announcement.id}`}
+                  className="transition hover:text-teal-600"
+                >
+                  {announcement.title}
+                </Link>
+              </h2>
 
-              <div className="mt-1 flex items-center gap-2 text-xs text-slate-400">
-                <FiCalendar size={13} />
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400">
+                <FiCalendar size={13} className="shrink-0" />
 
                 <span>
                   {new Date(announcement.date).toLocaleString("en-US", {
@@ -47,39 +55,29 @@ const AnnouncementCard = ({
 
                 {announcement.createdBy && (
                   <>
-                    <span>•</span>
+                    <span aria-hidden="true">•</span>
                     <span>By {announcement.createdBy}</span>
                   </>
                 )}
               </div>
             </div>
 
-            {/* Admin can delete */}
+            {/* Admin actions */}
             {isAdmin && (
-              <div className="flex items-center gap-2">
-                {/* Edit */}
+              <div className="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    handleEdit(announcement.id);
-                  }}
-                  className="btn min-w-0 flex-1  rounded-xl border-none bg-orange-50 text-orange-600 transition-all duration-200  hover:scale-105 active:scale-95 hover:bg-orange-200"
+                  onClick={() => handleEdit(announcement.id)}
+                  className="btn btn-sm flex-1 gap-2 rounded-xl border-none bg-orange-50 text-orange-600 transition-all duration-200 hover:scale-105 hover:bg-orange-200 active:scale-95 sm:flex-none"
                 >
                   <FiEdit2 size={14} className="shrink-0" />
                   Edit
                 </button>
 
-                {/* Delete */}
                 <button
                   type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    handleDeleteClick(announcement.id);
-                  }}
-                  className="btn min-w-0 flex-1 gap-2 rounded-xl border-none bg-red-50 text-red-600 transition-all duration-200  hover:scale-105 active:scale-95  hover:bg-red-200"
+                  onClick={() => handleDeleteClick(announcement.id)}
+                  className="btn btn-sm flex-1 gap-2 rounded-xl border-none bg-red-50 text-red-600 transition-all duration-200 hover:scale-105 hover:bg-red-200 active:scale-95 sm:flex-none"
                 >
                   <FiTrash2 size={14} className="shrink-0" />
                   Delete
@@ -88,7 +86,7 @@ const AnnouncementCard = ({
             )}
           </div>
 
-          <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-slate-600 line-clamp-2">
+          <p className="mt-3 line-clamp-2 whitespace-pre-wrap wrap-break-word text-sm leading-6 text-slate-600 sm:mt-4">
             {announcement.message}
           </p>
         </div>

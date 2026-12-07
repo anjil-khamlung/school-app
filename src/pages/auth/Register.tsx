@@ -1,14 +1,6 @@
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import InputField from "../../components/inputs/InputField";
-import {
-  FiBookOpen,
-  FiUser,
-  FiMail,
-  FiLock,
-
-
-} from "react-icons/fi";
-
+import { FiBookOpen, FiUser, FiMail, FiLock } from "react-icons/fi";
 
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -116,7 +108,7 @@ const Register = () => {
       setLoading(false);
     }
   };
-  
+
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#071c1a] px-4 py-8">
       {/* Background decorations */}
@@ -337,7 +329,7 @@ const Register = () => {
             <button
               type="submit"
               disabled={loading}
-              className="flex justify-center w-full cursor-pointer rounded-xl bg-linear-to-r from-teal-600 to-emerald-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-teal-600/20 transition duration-200 hover:-translate-y-0.5 hover:from-teal-700 hover:to-emerald-700 hover:shadow-xl"
+              className="flex justify-center w-full cursor-pointer rounded-xl bg-linear-to-r from-teal-600 to-emerald-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-teal-600/20 transition-all duration-200 hover:from-teal-700 hover:to-emerald-700 hover:scale-105 active:scale-95"
             >
               {loading && (
                 <span className="loading loading-spinner text-success "></span>
@@ -347,15 +339,17 @@ const Register = () => {
           </form>
 
           {/* Login */}
-          <p className="mt-3 text-center text-sm text-slate-500">
-            Already have an account?{" "}
-            <Link
-              to="/login"
-              className="font-bold text-teal-600 transition hover:text-emerald-400"
+          <div className="mt-3 flex items-center justify-center gap-2">
+            <p className=" text-center text-sm text-slate-500">
+              Already have an account?
+            </p>
+            <button
+              onClick={() => navigate("/login")}
+              className="font-bold cursor-pointer text-teal-600 transition  hover:scale-105 active:scale-95"
             >
               Sign in
-            </Link>
-          </p>
+            </button>
+          </div>
         </div>
       </div>
     </div>
