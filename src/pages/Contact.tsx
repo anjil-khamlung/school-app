@@ -236,7 +236,12 @@ const Contact = () => {
                     label={"Message"}
                     name={"message"}
                     value={formData.message}
-                    setFormData={setFormData}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        [e.target.name]: e.target.value,
+                      }))
+                    }
                     placeholder={"Write your message..."}
                     rows={6}
                   />

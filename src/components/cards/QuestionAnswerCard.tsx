@@ -1,6 +1,9 @@
 import type { Dispatch, SetStateAction } from "react";
-import type { AssignmentAnswer, AssignmentQuestion } from "../../type/AssignmentType";
-
+import type {
+  AssignmentAnswer,
+  AssignmentQuestion,
+} from "../../type/AssignmentType";
+import TextArea from "../inputs/TextArea";
 
 interface QuestionAnswerCardProps {
   questions: AssignmentQuestion[];
@@ -73,12 +76,12 @@ const QuestionAnswerCard = ({
 
             {/* STUDENT MODE */}
             {mode === "student" && (
-              <div className="mt-4">
-                <label className="mb-2 block text-sm font-medium text-slate-600">
-                  Your answer
-                </label>
-
-                <textarea
+              <div className="mt-3">
+                <TextArea
+                  label="Your answer"
+                  name="studentAnswer"
+                  placeholder="Write your answer here..."
+                  rows={2}
                   value={answers[questionId] ?? ""}
                   onChange={(e) =>
                     setAnswers?.((prev) => ({
@@ -87,9 +90,6 @@ const QuestionAnswerCard = ({
                     }))
                   }
                   disabled={isSubmitted || isPastDueDate}
-                  placeholder="Write your answer here..."
-                  rows={2}
-                  className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-500/10 disabled:cursor-not-allowed disabled:opacity-70"
                 />
               </div>
             )}

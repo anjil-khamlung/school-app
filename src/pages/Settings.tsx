@@ -350,7 +350,7 @@ const Settings = () => {
               <button
                 type="button"
                 onClick={() => setShowPasswordForm(true)}
-                className="btn w-full rounded-xl border-slate-200 bg-white text-slate-800 transition-all hover:bg-slate-50 sm:w-auto hover:scale-105 active:scale-95"
+                className="btn w-full rounded-xl border-none bg-teal-600 text-white transition-all hover:bg-teal-700 sm:w-auto hover:scale-105 active:scale-95"
               >
                 <FiLock size={16} />
                 Change password

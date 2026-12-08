@@ -65,7 +65,11 @@ const AnnouncementModal = ({
             label="Message"
             name="message"
             value={formData.message}
-            setFormData={setFormData}
+            onChange={(e) =>
+              setFormData((prev) => ({
+                ...prev,
+                [e.target.name]: e.target.value,
+              }))}
             placeholder="Write your announcement..."
             rows={6}
             error={errors.message}

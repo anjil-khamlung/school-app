@@ -448,7 +448,12 @@ const AssignmentModal = ({
                 label="Description"
                 name="description"
                 value={formData.description}
-                setFormData={setFormData}
+                onChange={(e) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    [e.target.name]: e.target.value,
+                  }))
+                }
                 placeholder="Assignment description"
                 rows={1}
                 error={errors.description}
@@ -497,7 +502,8 @@ const AssignmentModal = ({
                       )}
                     </div>
 
-                    <textarea
+                    <TextArea
+                     
                       name={`question-${index}`}
                       value={item.question}
                       onChange={(e) =>
@@ -505,14 +511,8 @@ const AssignmentModal = ({
                       }
                       placeholder="Enter your question..."
                       rows={2}
-                      className="textarea textarea-bordered w-full min-h-10 resize-none bg-white"
+                      error={errors[`question-${index}`]}
                     />
-                    {/* questin error  */}
-                    {errors[`question-${index}`] && (
-                      <p className="text-sm text-red-500">
-                        {errors[`question-${index}`]}
-                      </p>
-                    )}
 
                     <div className="mt-3 flex items-start gap-3">
                       <label className="pt-3 text-sm font-medium text-slate-700">
