@@ -1,54 +1,80 @@
-import type { RegisterFormErrors } from "../../type/registerType";
-import type { RegisterForm } from "../../type/registerType";
-
-
-export const validateRegister = (
-  formData: RegisterForm,
-): RegisterFormErrors => {
-  const errors: RegisterFormErrors = {};
-
-  // Name
-  if (!formData.name.trim()) {
-    errors.name = "Name is required";
-  } else if (formData.name.trim().length < 3) {
-    errors.name = "Name must be at least 3 characters";
-  } else if (!/^[A-Za-z\s]+$/.test(formData.name)) {
-    errors.name = "Name can only contain letters and spaces";
+// Name validation
+export const validateRegisterName = (value: string) => {
+  if (!value.trim()) {
+    return "Name is required";
   }
 
-  // Email
-  if (!formData.email.trim()) {
-    errors.email = "Email is required";
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-    errors.email = "Enter a valid email address";
+  if (value.trim().length < 3) {
+    return "Name must be at least 3 characters";
   }
 
-  //Class
-  if (!formData.classId.trim()) {
-    errors.classId = "Class is required";
+  if (!/^[A-Za-z\s]+$/.test(value)) {
+    return "Name can only contain letters and spaces";
   }
 
-  // Password
- if (!formData.password) {
-   errors.password = "Password is required";
- } else if (formData.password.length < 8) {
-   errors.password = "Password must be at least 8 characters";
- } else if (!/[A-Z]/.test(formData.password)) {
-   errors.password = "Password must contain an uppercase letter";
- } else if (!/[a-z]/.test(formData.password)) {
-   errors.password = "Password must contain a lowercase letter";
- } else if (!/[0-9]/.test(formData.password)) {
-   errors.password = "Password must contain a number";
- } else if (!/[!@#$%^&*(),.?":{}|<>_\-\\[\]\/'`~+=;]/.test(formData.password)) {
-   errors.password = "Password must contain a special character";
- }
+  return true;
+};
 
-  // Confirm password
-  if (!formData.confirmPassword) {
-    errors.confirmPassword = "Please confirm your password";
-  } else if (formData.confirmPassword !== formData.password) {
-    errors.confirmPassword = "Passwords do not match";
+// Email validation
+export const validateRegisterEmail = (value: string) => {
+  if (!value.trim()) {
+    return "Email is required";
   }
 
-  return errors;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    return "Enter a valid email address";
+  }
+
+  return true;
+};
+
+// Class validation
+export const validateRegisterClass = (value: string) => {
+  if (!value.trim()) {
+    return "Class is required";
+  }
+
+  return true;
+};
+
+// Password validation
+export const validateRegisterPassword = (value: string) => {
+  if (!value) {
+    return "Password is required";
+  }
+
+  if (value.length < 8) {
+    return "Password must be at least 8 characters";
+  }
+
+  if (!/[A-Z]/.test(value)) {
+    return "Password must contain an uppercase letter";
+  }
+
+  if (!/[a-z]/.test(value)) {
+    return "Password must contain a lowercase letter";
+  }
+
+  if (!/[0-9]/.test(value)) {
+    return "Password must contain a number";
+  }
+
+  if (!/[!@#$%^&*(),.?":{}|<>_\-\\[\]\/'`~+=;]/.test(value)) {
+    return "Password must contain a special character";
+  }
+
+  return true;
+};
+
+// Confirm password validation
+export const validateConfirmPassword = (value: string, password: string) => {
+  if (!value) {
+    return "Please confirm your password";
+  }
+
+  if (value !== password) {
+    return "Passwords do not match";
+  }
+
+  return true;
 };

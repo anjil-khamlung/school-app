@@ -1,29 +1,45 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import InputField from "../../components/inputs/InputField";
-import { FiBookOpen, FiUser, FiMail, FiLock } from "react-icons/fi";
+import { FiBookOpen, FiUser, FiMail } from "react-icons/fi";
 
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { useUsers } from "../../store/useUsers";
 import SelectField from "../../components/inputs/SelectField";
-import type { RegisterForm, RegisterFormErrors } from "../../type/registerType";
-import { validateRegister } from "../../lib/utils/validateRegister";
+import type { RegisterForm } from "../../type/registerType";
+import {
+  validateConfirmPassword,
+  validateRegisterClass,
+  validateRegisterEmail,
+  validateRegisterName,
+  validateRegisterPassword,
+} from "../../lib/utils/validateRegister";
 import { supabase } from "../../lib/supabase";
 import { useClasses } from "../../store/useClasses";
+import { useForm, type SubmitHandler } from "react-hook-form";
 
 const Register = () => {
   const navigate = useNavigate();
   const { getClass } = useClasses();
   const { users, getUsers } = useUsers();
-  const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState<RegisterFormErrors>({});
-  const [formData, setFormData] = useState<RegisterForm>({
-    name: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-    role: "student",
-    classId: "",
+  const {
+    register,
+    control,
+    handleSubmit,
+    watch,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<RegisterForm>({
+    mode: "onBlur",
+    reValidateMode: "onChange",
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+      role: "student",
+      classId: "",
+    },
   });
 
   const [showPassword, setShowPassword] = useState(false);
@@ -50,25 +66,13 @@ const Register = () => {
     getUsers();
   }, [getUsers]);
 
-  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    // Validation
-    const validationErrors = validateRegister(formData);
-    setErrors(validationErrors);
-
-    //object.keys returns keys of object
-    if (Object.keys(validationErrors).length > 0) {
-      return;
-    }
+  const onSubmit: SubmitHandler<RegisterForm> = async (formData) => {
     const existingUser = users.find((user) => user.email === formData.email);
 
     if (existingUser) {
       toast.warning("User already exists");
       return;
     }
-
-    setLoading(true);
 
     try {
       // 1. Create authentication user
@@ -82,13 +86,12 @@ const Register = () => {
         return;
       }
 
-      // 2. Make sure Supabase returned a user
       if (!data.user) {
         toast.error("Registration failed");
         return;
       }
 
-      // 3. Insert profile/application data
+      // 2. Insert profile data
       const { error: profileError } = await supabase.from("users").insert({
         id: data.user.id,
         name: formData.name,
@@ -103,9 +106,11 @@ const Register = () => {
       }
 
       toast.success("Registration successful");
+      reset();
       navigate("/login");
-    } finally {
-      setLoading(false);
+    } catch (error) {
+      console.error(error);
+      toast.error("Something went wrong. Please try again.");
     }
   };
 
@@ -213,74 +218,66 @@ const Register = () => {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             {/* Name */}
-            <InputField
+            <InputField<RegisterForm>
               label="Full name"
               type="text"
               name="name"
-              value={formData.name}
-              setFormData={setFormData}
+              register={register}
+              rules={{ validate: validateRegisterName }}
               placeholder="Enter your full name"
               style="pl-11"
               icon={FiUser}
-              error={errors.name}
+              error={errors.name?.message}
             />
 
             {/* Email */}
-            <InputField
+            <InputField<RegisterForm>
               label="Email"
               type="email"
               name="email"
-              value={formData.email}
-              setFormData={setFormData}
+              register={register}
+              rules={{ validate: validateRegisterEmail }}
               placeholder="you@gmail.com"
               style="pl-11"
               icon={FiMail}
-              error={errors.email}
+              error={errors.email?.message}
             />
 
             {/* Role */}
-            <SelectField
-              label="Account type"
-              value={formData.role}
+            <SelectField<RegisterForm>
+              label="Role"
+              name="role"
+              control={control}
               options={roles}
-              onChange={(value) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  role: value as "student" | "teacher",
-                }))
-              }
+              placeholder="Select role"
             />
 
-            {formData.role === "student" && (
-              <SelectField
+            {watch("role") === "student" && (
+              <SelectField<RegisterForm>
                 label="Class"
-                placeholder="Select Class"
-                value={formData.classId}
-                error={errors.classId}
+                name="classId"
+                control={control}
+                rules={{
+                  validate: validateRegisterClass,
+                }}
                 options={classOptions}
-                onChange={(value) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    classId: value,
-                  }))
-                }
+                placeholder="Select class"
+                error={errors.classId?.message}
               />
             )}
 
             {/* Password */}
             <div className="relative">
-              <InputField
+              <InputField<RegisterForm>
                 label="Password"
-                type={showPassword ? "text" : "password"}
+                type="password"
                 name="password"
-                value={formData.password}
-                setFormData={setFormData}
-                placeholder="Create a password"
-                style="pl-11"
-                icon={FiLock}
-                error={errors.password}
+                register={register}
+                rules={{ validate: validateRegisterPassword }}
+                placeholder="Enter your password"
+                error={errors.password?.message}
                 showPassword={showPassword}
                 setShowPassword={setShowPassword}
                 showPasswordToggle
@@ -289,16 +286,17 @@ const Register = () => {
 
             {/* Confirm password */}
             <div className="relative">
-              <InputField
+              <InputField<RegisterForm>
                 label="Confirm password"
-                type={showConfirmPassword ? "text" : "password"}
+                type="password"
                 name="confirmPassword"
-                value={formData.confirmPassword}
-                setFormData={setFormData}
+                register={register}
+                rules={{
+                  validate: (value) =>
+                    validateConfirmPassword(value, watch("password")),
+                }}
                 placeholder="Confirm your password"
-                style="pl-11"
-                icon={FiLock}
-                error={errors.confirmPassword}
+                error={errors.confirmPassword?.message}
                 showPassword={showConfirmPassword}
                 setShowPassword={setShowConfirmPassword}
                 showPasswordToggle
@@ -328,10 +326,10 @@ const Register = () => {
             {/* Register button */}
             <button
               type="submit"
-              disabled={loading}
+              disabled={isSubmitting}
               className="flex justify-center w-full cursor-pointer rounded-xl bg-linear-to-r from-teal-600 to-emerald-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-teal-600/20 transition-all duration-200 hover:from-teal-700 hover:to-emerald-700 hover:scale-105 active:scale-95"
             >
-              {loading && (
+              {isSubmitting && (
                 <span className="loading loading-spinner text-success "></span>
               )}
               Create Account

@@ -1,29 +1,25 @@
-interface LoginFormData {
-  email: string;
-  password: string;
-}
-
-export interface LoginFormErrors {
-  email?: string;
-  password?: string;
-}
-
-export const validateLogin = (formData: LoginFormData): LoginFormErrors => {
-  const errors: LoginFormErrors = {};
-
-  // Email
-  if (!formData.email.trim()) {
-    errors.email = "Email is required";
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-    errors.email = "Enter a valid email address";
+//Email validation
+export const validateEmail = (value: unknown) => {
+  if (typeof value !== "string" || !value.trim()) {
+    return "Email is required";
   }
 
-  // Password
-  if (!formData.password) {
-    errors.password = "Password is required";
-  } else if (formData.password.length < 8) {
-    errors.password = "Password must be at least 8 characters";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    return "Enter a valid email address";
   }
 
-  return errors;
+  return true;
+};
+
+//Password validation
+export const validatePassword = (value: unknown) => {
+  if (typeof value !== "string" || !value) {
+    return "Password is required";
+  }
+
+  if (value.length < 8) {
+    return "Password must be at least 8 characters";
+  }
+
+  return true;
 };

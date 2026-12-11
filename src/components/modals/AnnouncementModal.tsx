@@ -1,21 +1,16 @@
 import { FiPlus } from "react-icons/fi";
 import TextArea from "../inputs/TextArea";
 import InputField from "../inputs/InputField";
+import type { UseFormRegister, FieldErrors } from "react-hook-form";
+import { validateAnnouncementMessage, validateAnnouncementTitle } from "../../lib/utils/validateAnnouncement";
+import type { AnnouncementFormData } from "../../type/AnnouncementType";
 
-type AnnouncementFormData = {
-  title: string;
-  message: string;
-};
 
 type AnnouncementModalProps = {
   isOpen: boolean;
   onClose: () => void;
-  formData: AnnouncementFormData;
-  setFormData: React.Dispatch<React.SetStateAction<AnnouncementFormData>>;
-  errors: {
-    title?: string;
-    message?: string;
-  };
+  register: UseFormRegister<AnnouncementFormData>;
+  errors: FieldErrors<AnnouncementFormData>;
   handleSubmit: React.FormEventHandler<HTMLFormElement>;
   editingAnnouncementId: string | null;
   isLoading: boolean;
@@ -24,8 +19,7 @@ type AnnouncementModalProps = {
 const AnnouncementModal = ({
   isOpen,
   onClose,
-  formData,
-  setFormData,
+  register,
   errors,
   handleSubmit,
   editingAnnouncementId,
@@ -55,24 +49,24 @@ const AnnouncementModal = ({
             label="Title"
             type="text"
             name="title"
-            value={formData.title}
-            setFormData={setFormData}
+            register={register}
+            rules={{
+              validate:validateAnnouncementTitle,
+            }}
             placeholder="Enter announcement title"
-            error={errors.title}
+            error={errors.title?.message}
           />
 
           <TextArea
             label="Message"
             name="message"
-            value={formData.message}
-            onChange={(e) =>
-              setFormData((prev) => ({
-                ...prev,
-                [e.target.name]: e.target.value,
-              }))}
+            register={register}
+            rules={{
+              validate: validateAnnouncementMessage,
+            }}
             placeholder="Write your announcement..."
             rows={6}
-            error={errors.message}
+            error={errors.message?.message}
           />
 
           {/* Actions */}
@@ -89,7 +83,7 @@ const AnnouncementModal = ({
             <button
               type="submit"
               disabled={isLoading}
-              className="btn w-full sm:w-auto border-none rounded-xl text-white transition-all duration-200 hover:scale-105 active:scale-95  bg-teal-600 hover:bg-teal-700 disabled:opacity-50"
+              className="btn w-full sm:w-auto border-none rounded-xl text-white transition-all duration-200 hover:scale-105 active:scale-95 bg-teal-600 hover:bg-teal-700 disabled:opacity-50"
             >
               {isLoading ? (
                 <span className="loading loading-spinner loading-sm" />

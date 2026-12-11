@@ -1,57 +1,60 @@
-import type {
-  AssignmentFormData,
-  AssignmentFormErrors,
-  AssignmentQuestion,
-} from "../../type/AssignmentType";
-
-export const validateAssignment = (
-  formData: AssignmentFormData,
-  questions: AssignmentQuestion[],
-): AssignmentFormErrors => {
-  const errors: AssignmentFormErrors = {};
-
-  // Title
-  if (!formData.title.trim()) {
-    errors.title = "Title is required";
-  } else if (!/^(?=(?:.*[A-Za-z]){3})[A-Za-z0-9\s]+$/.test(formData.title)) {
-    errors.title =
-      "Title must contain at least 3 letters and only letters, numbers, and spaces";
+// Title validation
+export const validateTitle = (value: unknown) => {
+  if (typeof value !== "string" || !value.trim()) {
+    return "Title is required";
   }
 
-  // Description
-  if (!formData.description.trim()) {
-    errors.description = "Description is required";
+  if (!/^(?=(?:.*[A-Za-z]){3})[A-Za-z0-9\s]+$/.test(value)) {
+    return "Title must contain at least 3 letters and only letters, numbers, and spaces";
   }
 
-  // Class
-  if (!formData.classId.trim()) {
-    errors.classId = "Class is required";
+  return true;
+};
+
+// Description validation
+export const validateDescription = (value: unknown) => {
+  if (typeof value !== "string" || !value.trim()) {
+    return "Description is required";
   }
 
-  // Subject
-  if (!formData.subjectId.trim()) {
-    errors.subjectId = "Subject is required";
+  return true;
+};
+
+// Class validation
+export const validateClass = (value: unknown) => {
+  return typeof value === "string" && value.trim() ? true : "Class is required";
+};
+
+// Subject validation
+export const validateSubject = (value: unknown) => {
+  return typeof value === "string" && value.trim()
+    ? true
+    : "Subject is required";
+};
+
+// Due date validation
+export const validateDueDate = (value: unknown) => {
+  return typeof value === "string" && value ? true : "Due date is required";
+};
+
+// Question validation
+export const validateQuestion = (value: unknown) => {
+  return typeof value === "string" && value.trim()
+    ? true
+    : "Question is required";
+};
+
+// Marks validation
+export const validateMarks = (value: unknown) => {
+  const marks = Number(value);
+
+  if (value === "" || value === null || Number.isNaN(marks)) {
+    return "Marks must contain a number";
   }
 
-  // Due date
-  if (!formData.dueDate) {
-    errors.dueDate = "Due date is required";
+  if (!Number.isInteger(marks) || marks <= 0 || marks > 100) {
+    return "Marks must be a whole number between 1 and 100";
   }
 
-  // Questions
-questions.forEach((item, index) => {
-  if (!item.question.trim()) {
-    errors[`question-${index}`] = `Question ${index + 1} is required`;
-  }
-
-const marks = Number(item.marks);
-
-if (String(item.marks).trim() === "" || Number.isNaN(marks)) {
-  errors[`marks-${index}`] = "Marks must contain numbers only";
-} else if (!Number.isInteger(marks) || marks <= 0 || marks > 100) {
-  errors[`marks-${index}`] = "Marks must be a whole number between 1 and 100";
-}
-});
-
-  return errors;
+  return true;
 };

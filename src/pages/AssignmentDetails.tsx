@@ -10,9 +10,24 @@ import { toast } from "react-toastify";
 import ConfirmModal from "../components/modals/ConfirmModal";
 import DetailsCard from "../components/cards/DetailsCard";
 import QuestionAnswerCard from "../components/cards/QuestionAnswerCard";
+import type { StudentAnswerForm } from "../type/AssignmentType";
+import { useForm, useWatch } from "react-hook-form";
 
 const AssignmentDetails = () => {
   const { assignmentId } = useParams();
+  
+  const {
+    register,
+    control,
+    reset,
+    handleSubmit: submitForm,
+    formState: { errors },
+  } = useForm<StudentAnswerForm>({
+    defaultValues: {
+      answers: {},
+    },
+  });
+
   const {
     assignments,
     getAssignments,
@@ -26,26 +41,24 @@ const AssignmentDetails = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [loadedStorageKey, setLoadedStorageKey] = useState<string | null>(null);
 
   const isStudent = currentUser?.role === "student";
 
   const storageKey = `assignment-draft-${assignmentId}`;
 
   const [isSubmissionChecked, setIsSubmissionChecked] = useState(false);
+  const answers =
+    useWatch({
+      control,
+      name: "answers",
+    }) ?? {};
 
-  // Load previously saved answers
-  const [answers, setAnswers] = useState<Record<string, string>>(() => {
-    try {
-      return JSON.parse(localStorage.getItem(storageKey) || "{}");
-    } catch {
-      return {};
-    }
-  });
 
-  useEffect(() => {
-    getAssignments();
-    getClasses();
-  }, []);
+useEffect(() => {
+  getAssignments();
+  getClasses();
+}, [getAssignments, getClasses]);
 
   // Check whether the student has already submitted
   useEffect(() => {
@@ -91,7 +104,9 @@ const AssignmentDetails = () => {
           submittedAnswers.map((item) => [item.questionId, item.answer ?? ""]),
         );
 
-        setAnswers(formattedAnswers);
+        reset({
+          answers: formattedAnswers,
+        });
       } catch (error) {
         console.error("Error checking submission:", error);
       } finally {
@@ -113,36 +128,46 @@ const AssignmentDetails = () => {
     storageKey,
     getSubmittedAssignmentsForStudent,
     getAssignmentAnswers,
+    reset,
   ]);
 
   // Automatically save answers whenever they change
   useEffect(() => {
     if (!currentUser || !isStudent) return;
-
-    // Wait until the submission status has been checked
     if (!isSubmissionChecked || isSubmitted) return;
+    if (loadedStorageKey !== storageKey) return;
 
     localStorage.setItem(storageKey, JSON.stringify(answers));
   }, [
     answers,
     storageKey,
-    currentUser,
+    currentUser?.id,
     isStudent,
     isSubmitted,
     isSubmissionChecked,
+    loadedStorageKey,
   ]);
 
   // Reset submission status and load the saved draft when switching assignments
   useEffect(() => {
     setIsSubmitted(false);
     setIsSubmissionChecked(false);
+    setLoadedStorageKey(null);
 
     try {
-      setAnswers(JSON.parse(localStorage.getItem(storageKey) || "{}"));
+      const savedAnswers = JSON.parse(localStorage.getItem(storageKey) || "{}");
+
+      reset({
+        answers: savedAnswers,
+      });
     } catch {
-      setAnswers({});
+      reset({
+        answers: {},
+      });
     }
-  }, [assignmentId]);
+
+    setLoadedStorageKey(storageKey);
+  }, [assignmentId, storageKey, reset]);
 
   // Find the assignment matching the current URL parameter
   const assignment = assignments.find(
@@ -170,10 +195,7 @@ const AssignmentDetails = () => {
   const questions = assignment.assignmentQuestions ?? [];
 
   // submit assignment
-  const handleSubmit = async (
-    assignmentId: string,
-    answers: Record<string, string>,
-  ) => {
+  const handleSubmit = async (data: StudentAnswerForm) => {
     if (!currentUser || isSubmitting.current || isSubmitted) return;
 
     isSubmitting.current = true;
@@ -181,9 +203,9 @@ const AssignmentDetails = () => {
 
     try {
       const success = await submitAssignment(
-        assignmentId,
+        assignment.id,
         currentUser.id,
-        answers,
+        data.answers,
       );
 
       if (!success) {
@@ -255,8 +277,8 @@ const AssignmentDetails = () => {
             <QuestionAnswerCard
               questions={questions}
               mode="student"
-              answers={answers}
-              setAnswers={setAnswers}
+              register={register}
+              errors={errors}
               isSubmitted={isSubmitted}
               isPastDueDate={isPastDueDate}
             />
@@ -294,25 +316,10 @@ const AssignmentDetails = () => {
               ) : (
                 <button
                   type="button"
-                  onClick={() => {
-                    // Prevent submission if all answers are empty
-                    if (
-                      questions.some(
-                        (question) =>
-                          question.id == null || !answers[question.id]?.trim(),
-                      )
-                    ) {
-                      toast.error(
-                        "Please answer all questions before submitting",
-                        {
-                          toastId: "incomplete-answers",
-                        },
-                      );
-                      return;
-                    }
+                  onClick={submitForm(() => {
                     setShowConfirmModal(true);
-                  }}
-                  disabled={isLoading}
+                  })}
+                  disabled={isLoading || !isSubmissionChecked}
                   className="btn rounded-xl border-none bg-teal-600 text-white transition-all duration-200 hover:scale-105 active:scale-95 hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   Submit Assignment
@@ -332,7 +339,7 @@ const AssignmentDetails = () => {
           onCancel={() => {
             setShowConfirmModal(false);
           }}
-          onConfirm={() => handleSubmit(assignment.id, answers)}
+          onConfirm={submitForm(handleSubmit)}
           confirmButtonText="Submit"
           isLoading={isLoading}
         />

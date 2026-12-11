@@ -1,31 +1,36 @@
 import { FiMail, FiPhone, FiMapPin, FiSend } from "react-icons/fi";
-import { useState } from "react";
 import { toast } from "react-toastify";
 import { motion } from "framer-motion";
 import InputField from "../components/inputs/InputField";
 import TextArea from "../components/inputs/TextArea";
+import { useForm, type SubmitHandler } from "react-hook-form";
+
+
+type ContactFormData = {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+};
 
 const Contact = () => {
-  const [formData, setFormData] = useState({
+const {
+  register,
+  handleSubmit,
+  reset,
+  formState: { errors },
+} = useForm<ContactFormData>({
+  mode: "onBlur",
+  reValidateMode: "onChange",
+  defaultValues: {
     name: "",
     email: "",
     subject: "",
     message: "",
-  });
+  },
+});
 
-  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    if (
-      !formData.name ||
-      !formData.email ||
-      !formData.subject ||
-      !formData.message
-    ) {
-      toast.warning("Please fill in all fields.");
-      return;
-    }
-
+  const onSubmit: SubmitHandler<ContactFormData> = (formData) => {
     const existingMessages = JSON.parse(
       localStorage.getItem("contactMessages") || "[]",
     );
@@ -43,12 +48,7 @@ const Contact = () => {
 
     toast.success("Your message has been sent successfully!");
 
-    setFormData({
-      name: "",
-      email: "",
-      subject: "",
-      message: "",
-    });
+    reset();
   };
 
   return (
@@ -170,7 +170,7 @@ const Contact = () => {
               Fill out the form below and we'll get back to you.
             </p>
 
-            <form onSubmit={handleSubmit} className="mt-6">
+            <form onSubmit={handleSubmit(onSubmit)} className="mt-6">
               <div className="grid gap-5 sm:grid-cols-2">
                 {/* Name */}
                 <motion.div
@@ -179,13 +179,14 @@ const Contact = () => {
                   viewport={{ once: true }}
                   transition={{ delay: 0.1, duration: 0.4 }}
                 >
-                  <InputField
-                    label={"Name"}
-                    type={"name"}
-                    name={"name"}
-                    value={formData.name}
-                    placeholder={"Enter your name"}
-                    setFormData={setFormData}
+                  <InputField<ContactFormData>
+                    label="Name"
+                    type="text"
+                    name="name"
+                    register={register}
+                    rules={{ required: "Name is required" }}
+                    placeholder="Enter your name"
+                    error={errors.name?.message}
                   />
                 </motion.div>
 
@@ -196,13 +197,20 @@ const Contact = () => {
                   viewport={{ once: true }}
                   transition={{ delay: 0.2, duration: 0.4 }}
                 >
-                  <InputField
-                    label={"Email Address"}
-                    type={"email"}
-                    name={"email"}
-                    value={formData.email}
-                    placeholder={"Enter your email"}
-                    setFormData={setFormData}
+                  <InputField<ContactFormData>
+                    label="Email"
+                    type="email"
+                    name="email"
+                    register={register}
+                    rules={{
+                      required: "Email is required",
+                      pattern: {
+                        value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                        message: "Please enter a valid email",
+                      },
+                    }}
+                    placeholder="Enter your email"
+                    error={errors.email?.message}
                   />
                 </motion.div>
 
@@ -214,13 +222,14 @@ const Contact = () => {
                   transition={{ delay: 0.3, duration: 0.4 }}
                   className="sm:col-span-2"
                 >
-                  <InputField
-                    label={"Subject"}
-                    type={"subject"}
-                    name={"subject"}
-                    value={formData.subject}
-                    placeholder={"What is this about?"}
-                    setFormData={setFormData}
+                  <InputField<ContactFormData>
+                    label="Subject"
+                    type="text"
+                    name="subject"
+                    register={register}
+                    rules={{ required: "Subject is required" }}
+                    placeholder="Enter subject"
+                    error={errors.subject?.message}
                   />
                 </motion.div>
 
@@ -232,18 +241,13 @@ const Contact = () => {
                   transition={{ delay: 0.4, duration: 0.4 }}
                   className="sm:col-span-2"
                 >
-                  <TextArea
-                    label={"Message"}
-                    name={"message"}
-                    value={formData.message}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        [e.target.name]: e.target.value,
-                      }))
-                    }
-                    placeholder={"Write your message..."}
-                    rows={6}
+                  <TextArea<ContactFormData>
+                    label="Message"
+                    name="message"
+                    register={register}
+                    rules={{ required: "Message is required" }}
+                    placeholder="Enter your message"
+                    error={errors.message?.message}
                   />
                 </motion.div>
               </div>

@@ -15,10 +15,35 @@ html{
   overflow-y: scroll;
 }
 
+/* Hide the entire webpage scrollbar in Firefox */
 html {
-  scrollbar-width: none; /* Firefox */
+  scrollbar-width: none;
 }
 
+/* Hide the entire webpage scrollbar in Chrome, Edge, and Safari */
 html::-webkit-scrollbar {
-  display: none; /* Chrome, Edge, Safari */
+  display: none;
+}
+
+/* Hide scrollbars for elements using the scrollbar-hide class (Firefox and IE/Edge Legacy) */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Hide scrollbars for elements using scrollbar-hide class (Chrome, Edge, Safari) */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide the up/down spinner arrows in number inputs (Chrome, Edge, Safari) */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Hide the up/down spinner arrows in number inputs (Firefox) */
+input[type="number"] {
+  -moz-appearance: textfield;
 }

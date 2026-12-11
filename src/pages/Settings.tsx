@@ -14,17 +14,19 @@ import { useClasses } from "../store/useClasses";
 import { useUsers } from "../store/useUsers";
 import InputField from "../components/inputs/InputField";
 import type { User } from "../type/type";
-import type {
-  ChangePasswordErrors,
-  ChangePasswordForm,
-} from "../type/changePasswordType";
-import { validateChangePassword } from "../lib/utils/validateChangePassword";
 
-const emptyPasswords: ChangePasswordForm = {
-  currentPassword: "",
-  newPassword: "",
-  confirmPassword: "",
-};
+import { useForm, type SubmitHandler } from "react-hook-form";
+import {
+  validateCurrentPassword,
+  validateConfirmPassword,
+  validateNewPassword,
+} from "../lib/utils/validatePasswordChange.ts";
+
+interface PasswordForm {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
 
 /* Small reusable pieces */
 
@@ -88,25 +90,34 @@ const Settings = () => {
   const { getClass } = useClasses();
   const { changePassword } = useUsers();
 
+  const {
+    register: registerName,
+    handleSubmit: submitName,
+    reset: resetName,
+    formState: { errors: nameErrors, isSubmitting: isNameSubmitting },
+  } = useForm<{ name: string }>({
+    mode: "onBlur",
+    reValidateMode: "onChange",
+  });
+
+  const {
+    register,
+    handleSubmit: submitForm,
+    formState: { errors, isSubmitting },
+  } = useForm<PasswordForm>({
+    mode: "onBlur",
+    reValidateMode: "onChange",
+  });
+
   // Profile
-  const [name, setName] = useState(currentUser?.name || "");
   const [className, setClassName] = useState("");
   const [isEditing, setIsEditing] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
 
   // Password
   const [showPasswordForm, setShowPasswordForm] = useState(false);
-  const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
-  const [passwordData, setPasswordData] =
-    useState<ChangePasswordForm>(emptyPasswords);
-
-  const [passwordErrors, setPasswordErrors] = useState<ChangePasswordErrors>(
-    {},
-  );
 
   const initials =
     (currentUser?.name || "?")
@@ -116,10 +127,12 @@ const Settings = () => {
       .map((part) => part[0]?.toUpperCase())
       .join("") || "?";
 
-  // Keep name in sync with the store when not editing
+  // Keep the form name in sync with the store when not editing
   useEffect(() => {
-    if (!isEditing) setName(currentUser?.name || "");
-  }, [currentUser?.name, isEditing]);
+    if (!isEditing) {
+      resetName({ name: currentUser?.name || "" });
+    }
+  }, [currentUser?.name, isEditing, resetName]);
 
   // Fetch class
   useEffect(() => {
@@ -137,30 +150,22 @@ const Settings = () => {
   }, [currentUser?.classId, getClass]);
 
   const cancelEditing = () => {
-    setName(currentUser?.name || "");
+    resetName({ name: currentUser?.name || "" });
     setIsEditing(false);
   };
 
   const closePasswordForm = () => {
-    setPasswordData(emptyPasswords);
-    setPasswordErrors({});
     setShowCurrentPassword(false);
     setShowNewPassword(false);
     setShowConfirmPassword(false);
     setShowPasswordForm(false);
   };
 
-  // Update name
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  // Update user name
+  const handleSubmitName: SubmitHandler<{ name: string }> = async (data) => {
     if (!currentUser) return;
 
-    const trimmed = name.trim();
-
-    if (!trimmed) {
-      toast.warning("Name cannot be empty");
-      return;
-    }
+    const trimmed = data.name.trim();
 
     if (trimmed === currentUser.name) {
       toast.info("No changes made");
@@ -168,10 +173,12 @@ const Settings = () => {
       return;
     }
 
-    const updatedUser: User = { ...currentUser, name: trimmed };
+    const updatedUser: User = {
+      ...currentUser,
+      name: trimmed,
+    };
 
     try {
-      setIsSaving(true);
       const success = await updateUser(updatedUser);
 
       if (!success) {
@@ -183,42 +190,26 @@ const Settings = () => {
       toast.success("Name updated successfully");
     } catch {
       toast.error("Something went wrong");
-    } finally {
-      setIsSaving(false);
     }
   };
 
   // Change password
-  const handlePasswordChange = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
+  const handlePasswordChange = async (data: PasswordForm) => {
     if (!currentUser?.email) return;
 
-    const validationErrors = validateChangePassword(passwordData);
-
-    setPasswordErrors(validationErrors);
-
-    if (Object.keys(validationErrors).length > 0) return;
-
     try {
-      setIsChangingPassword(true);
-
       await changePassword(
         currentUser.email,
-        passwordData.currentPassword,
-        passwordData.newPassword,
+        data.currentPassword,
+        data.newPassword,
       );
 
       toast.success("Password changed successfully");
       closePasswordForm();
-    } catch (error) {
-      setPasswordErrors((prev) => ({
-        ...prev,
-        currentPassword:
-          error instanceof Error ? error.message : "Password change failed",
-      }));
-    } finally {
-      setIsChangingPassword(false);
+    } catch (error: any) {
+      toast.error(error?.message || "Password change failed", {
+        toastId: "password-change-error",
+      });
     }
   };
 
@@ -246,22 +237,22 @@ const Settings = () => {
         title="Profile"
         description="Your personal information."
       >
-        <form onSubmit={handleSubmit} className="space-y-5 p-4 sm:p-6">
+        <form
+          onSubmit={submitName(handleSubmitName)}
+          className="space-y-5 p-4 sm:p-6"
+        >
           {/* Name */}
           <div>
             <div className="mb-1.5 flex items-center justify-between gap-2">
-              <label
-                htmlFor="fullName"
-                className="text-sm font-semibold text-slate-700"
-              >
-                Full name
+              <label className="text-sm font-semibold text-slate-700">
+                Full Name
               </label>
 
               {!isEditing && (
                 <button
                   type="button"
                   onClick={() => setIsEditing(true)}
-                  className="inline-flex items-center cursor-pointer gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold text-orange-600 transition-all hover:scale-105 active:scale-95 "
+                  className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold text-orange-600 transition-all hover:scale-105 active:scale-95"
                 >
                   <FiEdit2 size={14} />
                   Edit
@@ -270,17 +261,19 @@ const Settings = () => {
             </div>
 
             <div className="relative">
-              <FiUser className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                id="fullName"
-                value={name}
+              <InputField
+                label=""
+                type="text"
+                name="name"
+                icon={FiUser}
+                register={registerName}
+                rules={{
+                  validate: (value) =>
+                    value.trim().length > 0 || "Name cannot be empty",
+                }}
                 readOnly={!isEditing}
-                onChange={(e) => setName(e.target.value)}
-                className={`w-full rounded-xl border py-3 pl-10 pr-4 text-sm outline-none transition ${
-                  isEditing
-                    ? "border-slate-300 bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10"
-                    : "cursor-default border-slate-200 bg-slate-50 text-slate-700"
-                }`}
+                error={nameErrors.name?.message}
+                style="pl-11"
               />
             </div>
           </div>
@@ -313,18 +306,21 @@ const Settings = () => {
               <button
                 type="button"
                 onClick={cancelEditing}
-                disabled={isSaving}
+                disabled={isNameSubmitting}
                 className="btn  bg-white rounded-xl border-slate-200 text-slate-700 transition-all duration-200  disabled:opacity-50 hover:scale-105 active:scale-95 hover:bg-slate-200"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                disabled={isSaving}
+                disabled={isNameSubmitting}
                 className="btn rounded-xl border-none bg-teal-600 text-white transition-all duration-200 disabled:opacity-50 hover:scale-105 hover:bg-teal-700 active:scale-95"
               >
                 <FiSave size={17} />
-                {isSaving ? "Saving..." : "Save changes"}
+                {isNameSubmitting && (
+                  <span className="loading loading-spinner loading-sm mr-2" />
+                )}
+                Update Name
               </button>
             </div>
           )}
@@ -357,20 +353,24 @@ const Settings = () => {
               </button>
             </div>
           ) : (
-            <form onSubmit={handlePasswordChange} className="space-y-5">
-              <InputField
+            <form
+              onSubmit={submitForm(handlePasswordChange)}
+              className="space-y-5"
+            >
+              <InputField<PasswordForm>
                 label="Current password"
                 type="password"
                 name="currentPassword"
                 placeholder="Enter current password"
-                value={passwordData.currentPassword}
-                setFormData={setPasswordData}
-                style="pl-11"
+                register={register}
+                rules={{
+                  validate: validateCurrentPassword,
+                }}
                 icon={FiLock}
                 showPasswordToggle
                 showPassword={showCurrentPassword}
                 setShowPassword={setShowCurrentPassword}
-                error={passwordErrors.currentPassword}
+                error={errors.currentPassword?.message}
               />
 
               <div className="grid gap-5 sm:grid-cols-2">
@@ -379,14 +379,16 @@ const Settings = () => {
                   type="password"
                   name="newPassword"
                   placeholder="Enter new password"
-                  value={passwordData.newPassword}
-                  setFormData={setPasswordData}
+                  register={register}
+                  rules={{
+                    validate: validateNewPassword,
+                  }}
                   style="pl-11"
                   icon={FiLock}
                   showPasswordToggle
                   showPassword={showNewPassword}
                   setShowPassword={setShowNewPassword}
-                  error={passwordErrors.newPassword}
+                  error={errors.newPassword?.message}
                 />
 
                 <InputField
@@ -394,14 +396,16 @@ const Settings = () => {
                   type="password"
                   name="confirmPassword"
                   placeholder="Confirm new password"
-                  value={passwordData.confirmPassword}
-                  setFormData={setPasswordData}
+                  register={register}
+                  rules={{
+                    validate: validateConfirmPassword,
+                  }}
                   style="pl-11"
                   icon={FiLock}
                   showPasswordToggle
                   showPassword={showConfirmPassword}
                   setShowPassword={setShowConfirmPassword}
-                  error={passwordErrors.confirmPassword}
+                  error={errors.confirmPassword?.message}
                 />
               </div>
 
@@ -409,17 +413,20 @@ const Settings = () => {
                 <button
                   type="button"
                   onClick={closePasswordForm}
-                  disabled={isChangingPassword}
+                  disabled={isSubmitting}
                   className="btn  bg-white rounded-xl border-slate-200 text-slate-700 transition-all duration-200  disabled:opacity-50 hover:scale-105 active:scale-95 hover:bg-slate-200"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={isChangingPassword}
+                  disabled={isSubmitting}
                   className="btn rounded-xl border-none bg-teal-600 text-white transition-all duration-200 disabled:opacity-50 hover:scale-105 hover:bg-teal-700 active:scale-95"
                 >
-                  {isChangingPassword ? "Updating..." : "Update password"}
+                  {isSubmitting && (
+                    <span className="loading loading-spinner loading-sm mr-2" />
+                  )}
+                  Update password
                 </button>
               </div>
             </form>

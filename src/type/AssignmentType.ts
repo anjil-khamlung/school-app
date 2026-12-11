@@ -6,6 +6,15 @@ export interface AssignmentFormData {
   subjectId:string
   description: string;
   dueDate: string;
+  questions:AssignmentQuestion[]
+}
+
+export interface StudentAnswerForm {
+  answers: Record<string, string>;
+}
+
+export interface TeacherMarksForm {
+  questionMarks: Record<string, number>;
 }
 
 export interface AssignmentFormErrors {

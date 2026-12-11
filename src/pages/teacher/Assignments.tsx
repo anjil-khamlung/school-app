@@ -13,7 +13,6 @@ import AssignmentModal from "../../components/modals/AssignmentsModal";
 import type {
   Result,
   Assignment,
-  AssignmentQuestion,
 } from "../../type/AssignmentType";
 import Loader from "../../components/Loader";
 
@@ -27,7 +26,6 @@ const Assignments = () => {
     getSubmittedAssignmentsForStudent,
     getSubmissionCounts,
     getTeacherAssignmentStats,
-    getAssignmentQuestions,
     checkAssignmentSubmissions,
   } = useAssignments();
   if (!currentUser) return null;
@@ -70,20 +68,9 @@ const Assignments = () => {
     question: "",
     marks: 25,
   };
-  const [questions, setQuestions] = useState<AssignmentQuestion[]>([
-    initialQuestions,
-  ]);
   const [loading, setLoading] = useState(false);
   const [isAssignmentModalOpen, setIsAssignmentModalOpen] = useState(false);
 
-  const initial = {
-    title: "",
-    classId: "",
-    subjectId: "",
-    description: "",
-    dueDate: "",
-  };
-  const [formData, setFormData] = useState(initial);
   const [isDeleting, setIsDeleting] = useState(false);
   const isDeletingRef = useRef(false);
 
@@ -212,15 +199,12 @@ const Assignments = () => {
   const handleEdit = async (assignmentId: string) => {
     const hasSubmissions = await checkAssignmentSubmissions(assignmentId);
 
-    if (hasSubmissions === null) {
-      return;
-    }
+    if (hasSubmissions === null) return;
 
     if (hasSubmissions) {
       toast.error("Cannot edit because students have submitted assignments.", {
         toastId: "edit-assignment-submitted",
       });
-
       return;
     }
 
@@ -228,32 +212,9 @@ const Assignments = () => {
       (item) => item.id === assignmentId,
     );
 
-    if (!selectedAssignment) {
-      return;
-    }
+    if (!selectedAssignment) return;
 
     setEditingAssignmentId(assignmentId);
-
-    setFormData({
-      classId: selectedAssignment.classes?.classId ?? "",
-      subjectId: selectedAssignment.classes?.subjectId ?? "",
-      title: selectedAssignment.title,
-      dueDate: selectedAssignment.dueDate,
-      description: selectedAssignment.description,
-    });
-
-    // Get questions from Supabase
-    const data = await getAssignmentQuestions(assignmentId);
-
-    setQuestions(
-      data.map((item) => ({
-        id: item.id,
-        question: item.question,
-        marks: item.marks,
-      })),
-    );
-
-    // Open modal
     setIsAssignmentModalOpen(true);
   };
 
@@ -341,16 +302,11 @@ const Assignments = () => {
         <AssignmentModal
           isAssignmentModalOpen={isAssignmentModalOpen}
           setIsAssignmentModalOpen={setIsAssignmentModalOpen}
-          formData={formData}
-          setFormData={setFormData}
           editingAssignmentId={editingAssignmentId}
           currentUser={currentUser}
           setEditingAssignmentId={setEditingAssignmentId}
           loadData={loadData}
-          initial={initial}
           setSearch={setSearch}
-          questions={questions}
-          setQuestions={setQuestions}
           initialQuestions={initialQuestions}
           assignments={assignments}
         />

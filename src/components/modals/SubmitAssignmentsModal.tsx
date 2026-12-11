@@ -1,11 +1,11 @@
-import { useState } from "react";
-import { toast } from "react-toastify";
 import type {
   AssignmentAnswer,
   AssignmentQuestion,
   SubmittedAssignment,
+  TeacherMarksForm,
 } from "../../type/AssignmentType";
 import QuestionAnswerCard from "../cards/QuestionAnswerCard";
+import { useForm } from "react-hook-form";
 
 interface GradeAssignmentModalProps {
   submission: SubmittedAssignment;
@@ -24,46 +24,31 @@ const GradeAssignmentModal = ({
   assignmentAnswers,
   isLoading,
 }: GradeAssignmentModalProps) => {
-  const [questionMarks, setQuestionMarks] = useState<Record<string, string>>({});
+  const {
+    register: teacherRegister,
+    handleSubmit,
+    formState: { errors: teacherErrors },
+  } = useForm<TeacherMarksForm>({
+    defaultValues: {
+      questionMarks: {},
+    },
+  });
 
   const isGraded =
     submission.obtainedMarks !== null && submission.obtainedMarks !== undefined;
 
   // Validate marks and submit the grading results
-  const handleGrade = async () => {
+  const handleGrade = async (data: TeacherMarksForm) => {
     if (isLoading || isGraded) return;
 
-    if (Object.keys(questionMarks).length === 0) {
-      toast.error("Please enter marks", {
-        toastId: "empty-marks",
-      });
-      return;
-    }
-
-    for (const item of assignmentQuestions) {
-      const marks = item.id ? questionMarks[item.id] : undefined;
-
-      if (marks === undefined || marks === "") {
-        toast.error(
-          `Please enter marks for question no. ${item.questionNumber}`,
-          { toastId: `missing-marks-${item.id}` },
-        );
-        return;
-      }
-
-      if (
-        !Number.isFinite(Number(marks)) ||
-        Number(marks) < 0 ||
-        Number(marks) > Number(item.marks)
-      ) {
-        toast.error(`Invalid marks for question no. ${item.questionNumber}`, {
-          toastId: `invalid-marks-${item.id}`,
-        });
-        return;
-      }
-    }
-
-    await onGrade(questionMarks);
+    await onGrade(
+      Object.fromEntries(
+        Object.entries(data.questionMarks).map(([id, marks]) => [
+          id,
+          String(marks),
+        ]),
+      ),
+    );
   };
 
   return (
@@ -122,8 +107,8 @@ const GradeAssignmentModal = ({
           questions={assignmentQuestions}
           mode="teacher"
           assignmentAnswers={assignmentAnswers}
-          questionMarks={questionMarks}
-          setQuestionMarks={setQuestionMarks}
+          teacherRegister={teacherRegister}
+          teacherErrors={teacherErrors}
           isGraded={isGraded}
         />
 
@@ -158,9 +143,9 @@ const GradeAssignmentModal = ({
             {!isGraded && (
               <button
                 type="button"
-                onClick={handleGrade}
+                onClick={handleSubmit(handleGrade)}
                 disabled={isLoading || isGraded}
-                className="btn rounded-xl border-none bg-teal-600 text-white transition-all hover:scale-105 active:scale-95 hover:bg-teal-700 disabled:opacity-50 "
+                className="btn rounded-xl border-none bg-teal-600 text-white transition-all hover:scale-105 active:scale-95 hover:bg-teal-700 disabled:opacity-50"
               >
                 {isLoading && (
                   <span className="loading loading-spinner loading-sm mr-2" />
@@ -173,6 +158,6 @@ const GradeAssignmentModal = ({
       </div>
     </div>
   );
-};;;
+};
 
 export default GradeAssignmentModal;

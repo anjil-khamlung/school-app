@@ -1,40 +1,41 @@
 import { useState } from "react";
 import { FiBookOpen, FiMail, FiLock } from "react-icons/fi";
+import { useForm } from "react-hook-form";
+import type { SubmitHandler } from "react-hook-form";
 import InputField from "../../components/inputs/InputField";
 import { useSchoolStore } from "../../store/useSchoolStore";
 import { toast } from "react-toastify";
 import { supabase } from "../../lib/supabase";
-import {
-  validateLogin,
-  type LoginFormErrors,
-} from "../../lib/utils/validateLogin";
 import { useNavigate } from "react-router";
+import { validateEmail, validatePassword } from "../../lib/utils/validateLogin";
+
+type LoginFormData = {
+  email: string;
+  password: string;
+};
 
 const Login = () => {
   const { login } = useSchoolStore();
-  const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [errors, setErrors] = useState<LoginFormErrors>({});
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-  });
 
   const navigate = useNavigate();
 
-  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  // React Hook Form
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormData>({
+    mode: "onBlur",
+    reValidateMode: "onChange",
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
 
-    // Validation
-    const validationErrors = validateLogin(formData);
-    setErrors(validationErrors);
-
-    if (Object.keys(validationErrors).length > 0) {
-      return;
-    }
-
-    setLoading(true);
-
+  // Submit form
+  const onSubmit: SubmitHandler<LoginFormData> = async (formData) => {
     try {
       // 1. Login through Supabase Auth
       const { data: authData, error: authError } =
@@ -70,9 +71,10 @@ const Login = () => {
 
       toast.success("Login successful");
 
-      //  Navigation already in ProtectedRoute.tsx, so no need to navigate here
-    } finally {
-      setLoading(false);
+      // ProtectedRoute handles navigation
+    } catch (error) {
+      console.error(error);
+      toast.error("Something went wrong. Please try again.");
     }
   };
 
@@ -89,13 +91,11 @@ const Login = () => {
       <div className="relative z-10 grid w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-2xl md:grid-cols-2">
         {/* Left section */}
         <div className="relative hidden overflow-hidden bg-linear-to-br from-teal-700 via-teal-600 to-emerald-600 p-10 text-white md:flex md:flex-col md:justify-between">
-          {/* Decorative circles */}
           <div className="absolute -right-20 -top-20 h-60 w-60 rounded-full border-40 border-white/10" />
 
           <div className="absolute -bottom-24 -left-24 h-72 w-72 rounded-full border-50 border-white/10" />
 
           <div className="relative z-10">
-            {/* Logo */}
             <div className="mb-8 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 shadow-lg backdrop-blur">
               <FiBookOpen size={28} />
             </div>
@@ -125,7 +125,6 @@ const Login = () => {
 
               <div>
                 <p className="font-semibold">Everything in one place</p>
-
                 <p className="text-sm text-teal-100">Learn. Manage. Grow.</p>
               </div>
             </div>
@@ -156,42 +155,47 @@ const Login = () => {
             </p>
           </div>
 
-          {/* Form UI */}
-          <form onSubmit={handleSubmit} className="space-y-5 ">
+          {/* Form */}
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             {/* Email */}
-            <InputField
+            <InputField<LoginFormData>
               label="Email address"
               type="email"
               placeholder="you@gmail.com"
-              value={formData.email}
-              setFormData={setFormData}
               name="email"
+              register={register}
+              rules={{
+                validate: validateEmail,
+              }}
               style="pl-11"
               icon={FiMail}
-              error={errors.email}
+              error={errors.email?.message}
             />
 
-            {/* Password */}
-            <div className="mb-1 flex items-center justify-end">
+            {/* Forgot password */}
+            {/* <div className="mb-1 flex items-center justify-end">
               <button
                 type="button"
                 className="cursor-pointer text-xs font-semibold text-teal-600 hover:text-teal-700"
               >
                 Forgot password?
               </button>
-            </div>
+            </div> */}
 
+            {/* Password */}
             <div className="relative">
-              <InputField
+              <InputField<LoginFormData>
                 label="Password"
-                type={"password"}
+                type="password"
                 placeholder="Enter your password"
-                value={formData.password}
-                setFormData={setFormData}
                 name="password"
+                register={register}
+                rules={{
+                  validate: validatePassword,
+                }}
                 style="pl-11"
                 icon={FiLock}
-                error={errors.password}
+                error={errors.password?.message}
                 setShowPassword={setShowPassword}
                 showPassword={showPassword}
                 showPasswordToggle
@@ -212,16 +216,15 @@ const Login = () => {
             </div>
 
             {/* Submit */}
-
             <button
               type="submit"
-              disabled={loading}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-linear-to-r from-teal-600 to-emerald-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-teal-600/20 transition-all duration-200 hover:-translate-y-0.5 hover:from-teal-700 hover:to-emerald-700  hover:scale-105 active:scale-95"
+              disabled={isSubmitting}
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-linear-to-r from-teal-600 to-emerald-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-teal-600/20 transition-all duration-200 hover:-translate-y-0.5 hover:from-teal-700 hover:to-emerald-700 hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {loading && (
-                <span className="loading loading-spinner  loading-sm "></span>
+              {isSubmitting && (
+                <span className="loading loading-spinner loading-sm" />
               )}
-              Sign In
+              {isSubmitting ? "Signing in..." : "Sign In"}
             </button>
           </form>
 
@@ -241,9 +244,11 @@ const Login = () => {
             <p className="text-center text-sm text-slate-500">
               Don't have an account?
             </p>
+
             <button
+              type="button"
               onClick={() => navigate("/register")}
-              className="font-bold cursor-pointer text-teal-600 transition-all duration-300  hover:scale-105 active:scale-95"
+              className="cursor-pointer font-bold text-teal-600 transition-all duration-300 hover:scale-105 active:scale-95"
             >
               Create an account
             </button>

@@ -1,44 +1,50 @@
 import { FiPlus } from "react-icons/fi";
 import SelectField from "../inputs/SelectField";
-import type {
-  ClassFormData,
-  ClassFormErrors,
-  CreateClass,
-} from "../../type/classType";
-import { validateClass } from "../../lib/utils/validateClass";
-import { useEffect, useRef, useState } from "react";
+import type { ClassFormData, CreateClass } from "../../type/classType";
+import { useEffect, useState } from "react";
 import { useClasses } from "../../store/useClasses";
 import { toast } from "react-toastify";
 import type { User } from "../../type/type";
+import { useForm, type SubmitHandler } from "react-hook-form";
+import { time } from "../../data/classTimeOptions";
+import { validateClass } from "../../lib/utils/validateClass";
 
 interface ClassModalProps {
-  formData: ClassFormData;
-  setFormData: React.Dispatch<React.SetStateAction<ClassFormData>>;
-  time: string[];
   editingClassId: string | null;
   currentUser: User;
   setEditingClassId: React.Dispatch<React.SetStateAction<string | null>>;
-  initial: ClassFormData;
   setSearch: React.Dispatch<React.SetStateAction<string | "">>;
   isOpen: boolean;
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const ClassModal = ({
-  formData,
-  setFormData,
-  time,
   editingClassId,
   currentUser,
   setEditingClassId,
-  initial,
   setSearch,
   isOpen,
   setIsOpen,
 }: ClassModalProps) => {
+  const initial: ClassFormData = {
+    classId: "",
+    subjectId: "",
+    time: "",
+  };
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    watch,
+    formState: { errors, isSubmitting },
+  } = useForm<ClassFormData>({
+    defaultValues: initial,
+    mode: "onBlur",
+    reValidateMode: "onChange",
+  });
   const { addClass, updateClass, getClass, getClasses, getSubjects, classes } =
     useClasses();
-  const [errors, setErrors] = useState<ClassFormErrors>({});
   const [classOptions, setClassOptions] = useState<
     { label: string; value: string }[]
   >([]);
@@ -47,15 +53,11 @@ const ClassModal = ({
     { label: string; value: string }[]
   >([]);
 
-  const [isLoading, setIsLoading] = useState(false);
-  const isSubmitting = useRef(false);
-
   const closeModal = () => {
     setIsOpen(false);
     setEditingClassId(null);
-    setFormData(initial);
+    reset(initial);
     setSearch("");
-    setErrors({});
   };
 
   //fetch classes and subjects
@@ -83,13 +85,36 @@ const ClassModal = ({
     getClasses();
   }, [getClass, getSubjects, getClasses]);
 
+  // Reset form values whenever the modal opens or the selected class changes
+  useEffect(() => {
+    if (!isOpen) return;
+
+    // EDIT: Populate the form with the selected class's existing values
+    if (editingClassId) {
+      const selectedClass = classes.find((item) => item.id === editingClassId);
+
+      if (selectedClass) {
+        reset({
+          classId: selectedClass.classId,
+          subjectId: selectedClass.subjectId,
+          time: selectedClass.time,
+        });
+      }
+    } else {
+      reset(initial);
+    }
+  }, [isOpen, editingClassId, classes, reset]);
+
+  // Watch the selected class ID and update whenever the class selection changes
+  const selectedClassId = watch("classId");
+
   // filter subjects
   const availableSubjectOptions = subjectOptions.filter(
     (subject) =>
       !classes.some(
         (item) =>
           item.id !== editingClassId &&
-          item.classId === formData.classId &&
+          item.classId === selectedClassId &&
           item.subjectId === subject.value,
       ),
   );
@@ -100,44 +125,24 @@ const ClassModal = ({
       !classes.some(
         (item) =>
           item.id !== editingClassId &&
-          item.classId === formData.classId &&
+          item.classId === selectedClassId &&
           item.time === time,
       ),
   );
 
-  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    // Validation
-    const validationErrors = validateClass(formData);
-    setErrors(validationErrors);
-
-    if (Object.keys(validationErrors).length > 0) {
-      return;
-    }
-
-    // Prevent rapid clicks
-    if (isSubmitting.current) return;
-
-    isSubmitting.current = true;
-    setIsLoading(true);
-
+  // Handle form submission for creating a new class or updating an existing class
+  const onSubmit: SubmitHandler<ClassFormData> = async (formData) => {
     try {
       // EDIT
       if (editingClassId !== null) {
-        // Find the original class
-        const originalClass = classes.find(
-          (cls) => cls.id === editingClassId,
-        );
+        const originalClass = classes.find((cls) => cls.id === editingClassId);
 
-        // Check whether any field has changed
         const hasChanges =
           originalClass &&
           (originalClass.classId !== formData.classId ||
             originalClass.subjectId !== formData.subjectId ||
             originalClass.time !== formData.time);
 
-        // Stop if no changes were made
         if (!hasChanges) {
           toast.info("No changes were made");
           closeModal();
@@ -175,15 +180,10 @@ const ClassModal = ({
         toast.success("Class created successfully");
       }
 
-      // Reset after successful create or edit
       closeModal();
     } catch (error) {
       console.error(error);
       toast.error("Something went wrong");
-    } finally {
-      // Allow another submission
-      isSubmitting.current = false;
-      setIsLoading(false);
     }
   };
 
@@ -205,67 +205,63 @@ const ClassModal = ({
               {editingClassId !== null ? "Edit Class" : "Create New Class"}
             </h3>
 
-            <form onSubmit={handleSubmit} className="mt-5">
+            <form onSubmit={handleSubmit(onSubmit)} className="mt-5">
               <div className="grid gap-5 sm:grid-cols-2">
-                <SelectField
+                <SelectField<ClassFormData>
                   label="Class"
-                  placeholder="Select Class"
-                  value={formData.classId}
+                  name="classId"
+                  control={control}
+                  rules={{
+                    validate: (value) => validateClass(value, classOptions),
+                  }}
                   options={classOptions}
-                  error={errors.classId}
-                  onChange={(value) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      classId: value,
-                    }))
-                  }
+                  placeholder="Select class"
+                  error={errors.classId?.message}
                 />
 
-                <SelectField
+                <SelectField<ClassFormData>
                   label="Subject"
-                  placeholder="Select Subject"
-                  value={formData.subjectId}
+                  name="subjectId"
+                  control={control}
+                  rules={{
+                    validate: (value) =>
+                      validateClass(value, availableSubjectOptions),
+                  }}
                   options={availableSubjectOptions}
-                  error={errors.subjectId}
-                  onChange={(value) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      subjectId: value,
-                    }))
-                  }
+                  placeholder="Select subject"
+                  error={errors.subjectId?.message}
                 />
 
-                <SelectField
+                <SelectField<ClassFormData>
                   label="Time"
-                  placeholder="Select Time"
-                  value={formData.time}
+                  name="time"
+                  control={control}
+                  rules={{
+                    validate: (value) =>
+                      validateClass(value, availableTimeOptions),
+                  }}
                   options={availableTimeOptions}
-                  error={errors.time}
-                  onChange={(value) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      time: value,
-                    }))
-                  }
+                  placeholder="Select time"
+                  error={errors.time?.message}
                 />
               </div>
 
               <div className="modal-action">
                 <button
                   type="button"
-                  disabled={isLoading}
+                  disabled={isSubmitting}
                   onClick={closeModal}
-                  className="btn  bg-white rounded-xl border-slate-200 text-slate-700 transition-all duration-200  active:scale-95 hover:scale-105  hover:bg-slate-200"
+                  className="btn  bg-white rounded-xl border-slate-200 text-slate-700 transition-all duration-200  active:scale-95 hover:scale-105  hover:bg-slate-200  disabled:opacity-50"
                 >
                   Cancel
                 </button>
 
                 <button
                   type="submit"
-                  disabled={isLoading}
-                  className="btn rounded-xl border-none bg-teal-600 text-white transition-all duration-200  hover:scale-105 active:scale-95 hover:bg-teal-700"
+                  disabled={isSubmitting}
+                  className="btn rounded-xl border-none bg-teal-600 text-white transition-all duration-200  hover:scale-105 active:scale-95 hover:bg-teal-700 disabled:opacity-50"
                 >
-                  {isLoading ? (
+                  {isSubmitting ? (
                     <span className="loading loading-spinner loading-sm"></span>
                   ) : (
                     <FiPlus size={17} />

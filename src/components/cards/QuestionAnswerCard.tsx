@@ -1,37 +1,39 @@
-import type { Dispatch, SetStateAction } from "react";
 import type {
   AssignmentAnswer,
   AssignmentQuestion,
+  StudentAnswerForm,
+  TeacherMarksForm,
 } from "../../type/AssignmentType";
 import TextArea from "../inputs/TextArea";
+import type { FieldErrors, UseFormRegister } from "react-hook-form";
 
 interface QuestionAnswerCardProps {
   questions: AssignmentQuestion[];
   mode: "student" | "teacher";
+  errors?: FieldErrors<StudentAnswerForm>;
 
   // Student props
-  answers?: Record<string, string>;
-  setAnswers?: Dispatch<SetStateAction<Record<string, string>>>;
+  register?: UseFormRegister<StudentAnswerForm>;
   isSubmitted?: boolean;
   isPastDueDate?: boolean;
 
   // Teacher props
   assignmentAnswers?: AssignmentAnswer[];
-  questionMarks?: Record<string, string>;
-  setQuestionMarks?: Dispatch<SetStateAction<Record<string, string>>>;
+  teacherRegister?: UseFormRegister<TeacherMarksForm>;
+  teacherErrors?: FieldErrors<TeacherMarksForm>;
   isGraded?: boolean;
 }
 
 const QuestionAnswerCard = ({
   questions,
   mode,
-  answers = {},
-  setAnswers,
+  register,
+  errors,
   isSubmitted = false,
   isPastDueDate = false,
   assignmentAnswers = [],
-  questionMarks = {},
-  setQuestionMarks,
+  teacherRegister,
+  teacherErrors,
   isGraded = false,
 }: QuestionAnswerCardProps) => {
   const sortedQuestions =
@@ -77,19 +79,19 @@ const QuestionAnswerCard = ({
             {/* STUDENT MODE */}
             {mode === "student" && (
               <div className="mt-3">
-                <TextArea
+                <TextArea<StudentAnswerForm>
                   label="Your answer"
-                  name="studentAnswer"
+                  name={`answers.${questionId}`}
+                  register={register!}
+                  rules={{
+                    validate: (value) =>
+                      (typeof value === "string" && value.trim() !== "") ||
+                      "Answer is required",
+                  }}
                   placeholder="Write your answer here..."
                   rows={2}
-                  value={answers[questionId] ?? ""}
-                  onChange={(e) =>
-                    setAnswers?.((prev) => ({
-                      ...prev,
-                      [questionId]: e.target.value,
-                    }))
-                  }
                   disabled={isSubmitted || isPastDueDate}
+                  error={errors?.answers?.[questionId]?.message}
                 />
               </div>
             )}
@@ -123,17 +125,27 @@ const QuestionAnswerCard = ({
                       type="number"
                       min={0}
                       max={item.marks}
-                      value={questionMarks[questionId] ?? ""}
-                      onChange={(e) =>
-                        setQuestionMarks?.((prev) => ({
-                          ...prev,
-                          [questionId]: e.target.value,
-                        }))
-                      }
+                      {...teacherRegister?.(`questionMarks.${questionId}`, {
+                        valueAsNumber: true,
+                        required: "Marks is required",
+                        min: {
+                          value: 0,
+                          message: "Marks cannot be negative",
+                        },
+                        max: {
+                          value: item.marks,
+                          message: `Maximum marks is ${item.marks}`,
+                        },
+                      })}
                       className="w-20 rounded-lg border border-slate-200 bg-white px-3 py-2 text-center text-sm outline-none focus:border-teal-500 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                     />
                   )}
                 </div>
+                  {teacherErrors?.questionMarks?.[questionId]?.message && (
+                    <p className="mt-1 text-xs text-red-500 flex justify-end">
+                      {teacherErrors.questionMarks[questionId].message}
+                    </p>
+                  )}
               </>
             )}
           </div>

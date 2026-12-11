@@ -1,25 +1,23 @@
-import type { AnnouncementFormData, AnnouncementFormErrors } from "../../type/AnnouncementType";
-
-
-export const validateAnnouncement = (
-  formData: AnnouncementFormData,
-): AnnouncementFormErrors => {
-  const errors: AnnouncementFormErrors = {};
-
-  // Title
-  if (!formData.title.trim()) {
-    errors.title = "Title is required";
-  } else if (!/^(?=(?:.*[A-Za-z]){3})[A-Za-z0-9\s]+$/.test(formData.title)) {
-    errors.title =
-      "Title must contain at least 3 letters and only letters, numbers, and spaces";
+export const validateAnnouncementTitle = (value: string) => {
+  if (!value.trim()) {
+    return "Title is required";
   }
 
-  // Message
-  if (!formData.message.trim()) {
-    errors.message = "Message is required";
-  } else if (formData.message.trim().length < 10) {
-    errors.message = "Message must be at least 10 characters";
+  if (!/^(?=(?:.*[A-Za-z]){3})[A-Za-z0-9\s]+$/.test(value)) {
+    return "Title must contain at least 3 letters and only letters, numbers, and spaces";
   }
 
-  return errors;
-};;
+  return true;
+};
+
+export const validateAnnouncementMessage = (value: string) => {
+  if (!value.trim()) {
+    return "Message is required";
+  }
+
+  if (value.trim().length < 10) {
+    return "Message must be at least 10 characters";
+  }
+
+  return true;
+};

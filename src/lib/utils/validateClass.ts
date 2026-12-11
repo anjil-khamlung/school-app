@@ -1,19 +1,43 @@
-import type { ClassFormData, ClassFormErrors } from "../../type/classType";
+type SelectOption = string | { value: string; label: string };
 
-export const validateClass = (formData: ClassFormData): ClassFormErrors => {
-  const errors: ClassFormErrors = {};
+// Validate selected class
+export const validateClass = (
+  value: string,
+  availableOptions: SelectOption[],
+): true | string => {
+  if (!value) return "Class is required";
 
-  if (!formData.classId.trim()) {
-    errors.classId = "Class is required";
-  }
+  const isAvailable = availableOptions.some((option) =>
+    typeof option === "string" ? option === value : option.value === value,
+  );
 
-  if (!formData.subjectId.trim()) {
-    errors.subjectId = "Subject is required";
-  }
+  return isAvailable || "Please select a valid class";
+};
 
-  if (!formData.time.trim()) {
-    errors.time = "Time is required";
-  }
+// Validate selected subject
+export const validateSubject = (
+  value: string,
+  availableOptions: SelectOption[],
+): true | string => {
+  if (!value) return "Subject is required";
 
-  return errors;
+  const isAvailable = availableOptions.some((option) =>
+    typeof option === "string" ? option === value : option.value === value,
+  );
+
+  return isAvailable || "Please select a valid subject";
+};
+
+// Validate selected time
+export const validateTime = (
+  value: string,
+  availableOptions: SelectOption[],
+): true | string => {
+  if (!value) return "Time is required";
+
+  const isAvailable = availableOptions.some((option) =>
+    typeof option === "string" ? option === value : option.value === value,
+  );
+
+  return isAvailable || "Please select a valid time";
 };

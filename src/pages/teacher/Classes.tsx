@@ -6,7 +6,6 @@ import SearchInput from "../../components/inputs/SearchInput";
 import ClassCard from "../../components/cards/ClassCard";
 import ConfirmModal from "../../components/modals/ConfirmModal";
 import { useClasses } from "../../store/useClasses";
-import { time } from "../../data/classTimeOptions";
 import ClassModal from "../../components/modals/ClassModal";
 import Loader from "../../components/Loader";
 
@@ -19,15 +18,8 @@ const Classes = () => {
   const [loading, setLoading] = useState(false);
   const [isClassModalOpen, setIsClassModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const initial = {
-    classId: "",
-    subjectId: "",
-    time: "",
-  };
-  const [formData, setFormData] = useState(initial);
 
   const isDeletingRef = useRef(false);
-
 
   if (!currentUser) return;
 
@@ -83,39 +75,22 @@ const Classes = () => {
 
   //Edit class
   const handleEdit = (classId: string) => {
-    // Prevent multiple edit clicks
-
     const selectedClass = classes.find((item) => item.id === classId);
 
-    if (!selectedClass) {
-      return;
-    }
+    if (!selectedClass) return;
 
-    // Prevent editing if any student has joined this class
     if ((selectedClass.classesJoined?.length ?? 0) > 0) {
       toast.error(
         "Cannot edit this class because students have already joined.",
         {
-       toastId: "edit-class-joined",
+          toastId: "edit-class-joined",
         },
       );
-
       return;
     }
 
-    // Fill the form with existing class data
-    setFormData({
-      classId: selectedClass.classId,
-      subjectId: selectedClass.subjectId,
-      time: selectedClass.time,
-    });
-
-    // Set editing class ID
     setEditingClassId(classId);
-
-    // Open modal
     setIsClassModalOpen(true);
-
   };
 
   // Delete the selected class and prevent duplicate delete requests
@@ -207,13 +182,9 @@ const Classes = () => {
         <ClassModal
           isOpen={isClassModalOpen}
           setIsOpen={setIsClassModalOpen}
-          formData={formData}
-          setFormData={setFormData}
           currentUser={currentUser}
           editingClassId={editingClassId}
           setEditingClassId={setEditingClassId}
-          time={time}
-          initial={initial}
           setSearch={setSearch}
         />
 
