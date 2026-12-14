@@ -327,12 +327,12 @@ const Register = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex justify-center w-full cursor-pointer rounded-xl bg-linear-to-r from-teal-600 to-emerald-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-teal-600/20 transition-all duration-200 hover:from-teal-700 hover:to-emerald-700 hover:scale-105 active:scale-95"
+              className="flex justify-center w-full cursor-pointer rounded-xl bg-linear-to-r from-teal-600 to-emerald-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-teal-600/20 transition-all duration-200 hover:from-teal-700 hover:to-emerald-700 hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting && (
-                <span className="loading loading-spinner text-success "></span>
+                <span className="loading loading-spinner loading-sm "></span>
               )}
-              Create Account
+              {isSubmitting ? "Creating Account..." : "Create Account"}
             </button>
           </form>
 

@@ -406,7 +406,7 @@ const Assignments = () => {
 
             <p className="mt-1 text-sm text-slate-500">
               {isTeacher
-                ? "Create an assignment to get started."
+                ? "You haven't created any assignments yet."
                 : "Try searching with a different keyword."}
             </p>
           </div>

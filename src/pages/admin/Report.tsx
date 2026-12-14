@@ -1,9 +1,9 @@
-import { FiClipboard, FiUsers } from "react-icons/fi";
-import DashboardCard from "../../components/cards/DashboardCard";
-import ReportCard from "../../components/cards/ReportCard";
 import { useClasses } from "../../store/useClasses";
 import { useUsers } from "../../store/useUsers";
 import { useEffect } from "react";
+import UserDistributionChart from "../../components/charts/UserDistributionChart ";
+import ClassOverviewChart from "../../components/charts/ClassOverviewChart";
+import TeacherWorkloadChart from "../../components/charts/TeacherWorkloadChart";
 
 const Report = () => {
   const { classes, getClasses } = useClasses();
@@ -18,6 +18,8 @@ const Report = () => {
   const students = users.filter((user) => user.role === "student").length;
 
   const teachers = users.filter((user) => user.role === "teacher").length;
+
+  const admins = users.filter((user) => user.role === "admin").length;
 
   const totalClasses = classes.length;
 
@@ -44,69 +46,26 @@ const Report = () => {
         </p>
       </div>
 
-      {/* Summary */}
-      <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {/* Students */}
-        <DashboardCard
-          title="Total Students"
-          value={students}
-          icon={FiUsers}
-          iconStyle="bg-blue-50 text-blue-600"
-        />
-
-        {/* Teachers */}
-        <DashboardCard
-          title="Total Teachers"
-          value={teachers}
-          icon={FiUsers}
-          iconStyle="bg-emerald-50 text-emerald-600"
-        />
-
-        {/* Classes */}
-        <DashboardCard
-          title="Classes"
-          value={totalClasses}
-          icon={FiClipboard}
-          iconStyle="bg-orange-50 text-orange-500"
-        />
-      </div>
-
       {/* Detailed Reports */}
-      <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {/* Student Report */}
-        <ReportCard
-          title={"Student Report"}
-          description={"Current student statistics"}
-          rowTitle1={"Total Students"}
-          rowTitle2={"Registered Students"}
-          rowTitle3={"Other Users"}
-          value1={students}
-          value2={students}
-          value3={users.filter((user) => user.role !== "student").length}
+      <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-2">
+        {/* User Distribution chart */}
+        <UserDistributionChart
+          students={students}
+          teachers={teachers}
+          admins={admins}
         />
 
-        {/* Teacher Report */}
-        <ReportCard
-          title={"Teacher Report"}
-          description={"Current teacher statistics"}
-          rowTitle1={"Total Teachers"}
-          rowTitle2={"Registered Teachers"}
-          rowTitle3={"Other Users"}
-          value1={teachers}
-          value2={teachers}
-          value3={users.filter((user) => user.role !== "teacher").length}
+        {/* Class Overview chart */}
+        <ClassOverviewChart
+          totalClasses={totalClasses}
+          joinedClasses={classesWithStudents}
+          emptyClasses={emptyClasses}
         />
 
-        {/* Class Report */}
-        <ReportCard
-          title={"Teacher Report"}
-          description={"Current class statistics"}
-          rowTitle1={"Total Classes"}
-          rowTitle2={"Classes With Students"}
-          rowTitle3={"Empty Classes"}
-          value1={totalClasses}
-          value2={classesWithStudents}
-          value3={emptyClasses}
+        {/* Teacher Workload chart */}
+        <TeacherWorkloadChart
+          teachers={users.filter((user) => user.role === "teacher")}
+          classes={classes}
         />
       </div>
     </div>

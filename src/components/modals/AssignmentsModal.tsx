@@ -538,7 +538,7 @@ const AssignmentModal = ({
                           valueAsNumber: true,
                           validate: validateMarks,
                         })}
-                        className={`input input-bordered border-black w-17 bg-white focus:outline-none focus:ring-1 ${
+                        className={`input input-bordered border-slate-200 w-17 bg-white focus:outline-none focus:ring-1 ${
                           errors.questions?.[index]?.marks
                             ? "border-red-500 focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
                             : "focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10"

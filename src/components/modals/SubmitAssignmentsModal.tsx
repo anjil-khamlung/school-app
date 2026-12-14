@@ -32,6 +32,7 @@ const GradeAssignmentModal = ({
     defaultValues: {
       questionMarks: {},
     },
+    reValidateMode: "onChange",
   });
 
   const isGraded =

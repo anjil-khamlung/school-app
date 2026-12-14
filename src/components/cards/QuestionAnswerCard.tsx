@@ -137,15 +137,19 @@ const QuestionAnswerCard = ({
                           message: `Maximum marks is ${item.marks}`,
                         },
                       })}
-                      className="w-20 rounded-lg border border-slate-200 bg-white px-3 py-2 text-center text-sm outline-none focus:border-teal-500 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                      className={`w-20 rounded-lg border bg-white px-3 py-2 text-center text-sm outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${
+                        teacherErrors?.questionMarks?.[questionId]
+                          ? "border-red-500 focus:border-red-500 focus-within:ring-4 focus-within:ring-red-500/10"
+                          : "border-slate-200 focus:border-teal-500 focus-within:ring-4 focus-within:ring-teal-500/10"
+                      }`}
                     />
                   )}
                 </div>
-                  {teacherErrors?.questionMarks?.[questionId]?.message && (
-                    <p className="mt-1 text-xs text-red-500 flex justify-end">
-                      {teacherErrors.questionMarks[questionId].message}
-                    </p>
-                  )}
+                {teacherErrors?.questionMarks?.[questionId]?.message && (
+                  <p className="mt-1 text-xs text-red-500 flex justify-end">
+                    {teacherErrors.questionMarks[questionId].message}
+                  </p>
+                )}
               </>
             )}
           </div>

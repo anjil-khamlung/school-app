@@ -404,4 +404,18 @@ export const useAssignments = create<AssignmentsStore>((set, get) => ({
 
     return true;
   },
+  
+  getAllAssignmentSubmissions: async () => {
+    const { data, error } = await supabase
+      .from("assignmentsSubmitted")
+      .select("id, assignmentId, studentId, obtainedMarks");
+  
+    if (error) {
+      console.error("Error fetching all submissions:", error);
+      return [];
+    }
+  
+    return data;
+  },
 }));
+

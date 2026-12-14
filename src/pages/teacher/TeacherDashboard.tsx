@@ -48,7 +48,7 @@ const TeacherDashboard = () => {
       <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <DashboardCard
           title="Total Classes"
-          value={classes.length}
+          value={myClasses.length}
           icon={FiBookOpen}
           iconStyle="bg-teal-50 text-teal-600"
           textStyle="text-teal-600 hover:text-teal-700"

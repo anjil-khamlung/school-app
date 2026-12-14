@@ -232,9 +232,9 @@ const AssignmentCard = ({
             type="button"
             onClick={handleSubmit}
             disabled={isSubmitted || isPastDueDate || isSubmitting}
-            className={`mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
+            className={`mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-all hover:scale-105 active:scale-95 ${
               isSubmitted
-                ? "cursor-not-allowed bg-emerald-50 text-emerald-600"
+                ? "cursor-not-allowed bg-emerald-50 text-emerald-600 "
                 : isPastDueDate
                   ? "cursor-not-allowed bg-red-50 text-red-600"
                   : "bg-teal-600 text-white hover:bg-teal-700"

@@ -8,9 +8,9 @@ export const validateRegisterName = (value: string) => {
     return "Name must be at least 3 characters";
   }
 
-  if (!/^[A-Za-z\s]+$/.test(value)) {
-    return "Name can only contain letters and spaces";
-  }
+if (!/^[\p{L}\p{M}\s'-]+$/u.test(value)) {
+  return "Name can only contain letters, spaces, hyphens and apostrophes";
+}
 
   return true;
 };

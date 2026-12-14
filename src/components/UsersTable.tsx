@@ -1,5 +1,6 @@
 import { FiMail, FiUser } from "react-icons/fi";
 import type { Role, User } from "../type/type";
+import { useSchoolStore } from "../store/useSchoolStore";
 
 type TeacherUser = User & {
   classes?: string[];
@@ -18,6 +19,9 @@ const UsersTable = ({
   role,
   forDisplay,
 }: UsersTableProps) => {
+  const { currentUser } = useSchoolStore();
+  const isTeacher = currentUser?.role === "teacher";
+  const isAdmin = currentUser?.role === "admin";
   const showEmail = role !== "student";
 
   const getUserDisplay = (user: User | TeacherUser) =>
@@ -43,9 +47,11 @@ const UsersTable = ({
           <h2 className="mt-4 font-bold text-slate-900">No users found</h2>
 
           <p className="mt-1 text-sm text-slate-500">
-            {totalUsers === 0
-              ? "No users have been registered yet."
-              : "Try changing your search."}
+            {totalUsers === 0 && isTeacher
+              ? "You haven't created any classes to show students yet."
+              : isAdmin
+                ? "No users have been registered yet."
+                : "Try changing your search."}
           </p>
         </div>
       ) : (

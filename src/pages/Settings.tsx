@@ -21,6 +21,7 @@ import {
   validateConfirmPassword,
   validateNewPassword,
 } from "../lib/utils/validatePasswordChange.ts";
+import validateName from "../lib/utils/validateName.ts";
 
 interface PasswordForm {
   currentPassword: string;
@@ -268,8 +269,7 @@ const Settings = () => {
                 icon={FiUser}
                 register={registerName}
                 rules={{
-                  validate: (value) =>
-                    value.trim().length > 0 || "Name cannot be empty",
+                  validate: validateName,
                 }}
                 readOnly={!isEditing}
                 error={nameErrors.name?.message}

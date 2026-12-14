@@ -93,7 +93,7 @@ export interface SubmittedAssignment {
 
 export interface AssignmentsStore {
   assignments: Assignment[];
-  
+
   getAssignments: () => Promise<void>;
 
   updateAssignment: (
@@ -151,9 +151,7 @@ export interface AssignmentsStore {
     AssignmentId: string,
   ) => Promise<AssignmentQuestion[]>;
 
-  getAssignmentAnswers: (
-    AssignmentId: string,
-  ) => Promise<AssignmentAnswer[]>;
+  getAssignmentAnswers: (AssignmentId: string) => Promise<AssignmentAnswer[]>;
 
   updateAssignmentQuestion: (
     questionId: string,
@@ -169,4 +167,13 @@ export interface AssignmentsStore {
   checkAssignmentSubmissions: (AssignmentId: string) => Promise<boolean | null>;
 
   deleteAssignmentQuestion: (questionId: string) => Promise<boolean>;
+
+  getAllAssignmentSubmissions: () => Promise<
+    {
+      id: string;
+      assignmentId: string;
+      studentId: string | null;
+      obtainedMarks: number | null;
+    }[]
+  >;
 }

@@ -24,7 +24,7 @@ const ClassCard = ({
 
   const isTeacher = user.role === "teacher";
   const isStudent = user.role === "student";
-  const navigate=useNavigate()
+  const navigate = useNavigate();
 
   useEffect(() => {
     getUsers();
@@ -37,8 +37,9 @@ const ClassCard = ({
     isStudent &&
     item.classesJoined?.some((student) => student.studentId === user.id);
 
-  const totalStudents = item.classesJoined?.length ?? 0;
+ 
 
+  const totalStudents = item.classesJoined?.length ?? 0;
 
   return (
     <div className="group rounded-2xl border  border-slate-200 bg-white p-5 xl:p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-xl">
@@ -84,7 +85,8 @@ const ClassCard = ({
         <div className="mt-5 flex flex-col gap-2 sm:flex-row">
           <button
             onClick={() => handleEdit(item.id)}
-            className="btn min-w-0 flex-1  rounded-xl border-none bg-orange-50 text-orange-600 transition-all duration-200 hover:scale-105 active:scale-95 hover:bg-orange-200"
+            disabled={studentJoined}
+            className="btn  min-w-0 flex-1  rounded-xl border-none bg-orange-50 text-orange-600 transition-all duration-200 hover:scale-105 active:scale-95 hover:bg-orange-200 disabled:cursor-not-allowed"
           >
             <FiEdit2 size={16} className="shrink-0" />
             Edit
@@ -95,7 +97,7 @@ const ClassCard = ({
             onClick={() => handleDelete(item.id)}
             className="btn min-w-0 flex-1 border-none rounded-xl bg-red-50  text-red-600 transition-all duration-200 hover:scale-105 active:scale-95 hover:bg-red-200 "
           >
-            <FiTrash2 size={16} className="shrink-0"  />
+            <FiTrash2 size={16} className="shrink-0" />
             Delete
           </button>
         </div>
