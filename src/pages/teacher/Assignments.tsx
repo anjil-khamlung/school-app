@@ -10,10 +10,7 @@ import { useAssignments } from "../../store/useAssignments";
 import { useNavigate } from "react-router-dom";
 import { useClasses } from "../../store/useClasses";
 import AssignmentModal from "../../components/modals/AssignmentsModal";
-import type {
-  Result,
-  Assignment,
-} from "../../type/AssignmentType";
+import type { Result, Assignment } from "../../type/AssignmentType";
 import Loader from "../../components/Loader";
 
 const Assignments = () => {
@@ -197,17 +194,6 @@ const Assignments = () => {
 
   //Edit assignment
   const handleEdit = async (assignmentId: string) => {
-    const hasSubmissions = await checkAssignmentSubmissions(assignmentId);
-
-    if (hasSubmissions === null) return;
-
-    if (hasSubmissions) {
-      toast.error("Cannot edit because students have submitted assignments.", {
-        toastId: "edit-assignment-submitted",
-      });
-      return;
-    }
-
     const selectedAssignment = assignments.find(
       (item) => item.id === assignmentId,
     );

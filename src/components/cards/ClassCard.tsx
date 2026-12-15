@@ -37,7 +37,8 @@ const ClassCard = ({
     isStudent &&
     item.classesJoined?.some((student) => student.studentId === user.id);
 
- 
+  //has any student joined this class
+  const hasStudents = (item.classesJoined?.length ?? 0) > 0;
 
   const totalStudents = item.classesJoined?.length ?? 0;
 
@@ -85,8 +86,9 @@ const ClassCard = ({
         <div className="mt-5 flex flex-col gap-2 sm:flex-row">
           <button
             onClick={() => handleEdit(item.id)}
-            disabled={studentJoined}
-            className="btn  min-w-0 flex-1  rounded-xl border-none bg-orange-50 text-orange-600 transition-all duration-200 hover:scale-105 active:scale-95 hover:bg-orange-200 disabled:cursor-not-allowed"
+            disabled={hasStudents}
+            title={hasStudents ? "Cannot edit because students have already joined":""}
+            className="btn  min-w-0 flex-1  rounded-xl border-none bg-orange-50 text-orange-600 transition-all duration-200 enabled:hover:scale-105 enabled:active:scale-95 enabled:hover:bg-orange-200 disabled:cursor-not-allowed! disabled:opacity-70 disabled:pointer-events-auto "
           >
             <FiEdit2 size={16} className="shrink-0" />
             Edit

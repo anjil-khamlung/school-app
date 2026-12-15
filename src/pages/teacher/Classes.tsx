@@ -75,20 +75,6 @@ const Classes = () => {
 
   //Edit class
   const handleEdit = (classId: string) => {
-    const selectedClass = classes.find((item) => item.id === classId);
-
-    if (!selectedClass) return;
-
-    if ((selectedClass.classesJoined?.length ?? 0) > 0) {
-      toast.error(
-        "Cannot edit this class because students have already joined.",
-        {
-          toastId: "edit-class-joined",
-        },
-      );
-      return;
-    }
-
     setEditingClassId(classId);
     setIsClassModalOpen(true);
   };

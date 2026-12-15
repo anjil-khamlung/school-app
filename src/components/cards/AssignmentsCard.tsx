@@ -12,7 +12,7 @@ import type { Assignment, Result } from "../../type/AssignmentType";
 import type { Class } from "../../type/classType";
 import ResultModal from "../modals/ResultModal";
 import { useNavigate } from "react-router-dom";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAssignments } from "../../store/useAssignments";
 import { toast } from "react-toastify";
 import ConfirmModal from "../modals/ConfirmModal";
@@ -43,7 +43,7 @@ const AssignmentCard = ({
   refreshData,
 }: AssignmentCardProps) => {
   const [isResultOpen, setIsResultOpen] = useState(false);
-  const { submitAssignment } = useAssignments();
+  const { submitAssignment, checkAssignmentSubmissions } = useAssignments();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -58,6 +58,18 @@ const AssignmentCard = ({
 
   //check if submission date is over
   const isPastDueDate = today > dueDate;
+
+
+  const [hasSubmissions, setHasSubmissions] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const check = async () => {
+      const result = await checkAssignmentSubmissions(assignment.id);
+      setHasSubmissions(result);
+    };
+
+    check();
+  }, [assignment.id]);
 
   const selectedClass = classes.find(
     (item) => item.id === assignment.classSubjectId,
@@ -209,7 +221,13 @@ const AssignmentCard = ({
             <button
               type="button"
               onClick={() => handleEdit(assignment.id)}
-              className="btn min-w-0 flex-1  rounded-xl border-none bg-orange-50 text-orange-600 transition-all duration-200 hover:scale-105 active:scale-95 hover:bg-orange-200"
+              disabled={hasSubmissions !== false}
+              title={
+                hasSubmissions
+                  ? "Cannot edit because students haveb submitted"
+                  : ""
+              }
+              className="btn min-w-0 flex-1  rounded-xl border-none bg-orange-50 text-orange-600 transition-all duration-200 enabled:hover:scale-105 enabled:active:scale-95 enabled:hover:bg-orange-200 disabled:cursor-not-allowed! disabled:opacity-70 disabled:pointer-events-auto"
             >
               <FiEdit2 size={16} className="shrink-0" />
               Edit
